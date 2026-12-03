@@ -876,11 +876,204 @@
                                         <i class="fa-solid fa-file-arrow-up text-indigo-600 mr-1"></i> Importar CSV
                                     </button>
                                 </div>
+                                <button type="button" onclick="abrirCrmBioImpedancia(event)" class="w-full bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 hover:from-indigo-700 hover:to-fuchsia-700 text-white font-black py-1.5 px-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow-sm cursor-pointer" title="Abrir CRM Exclusivo da BioImpedância com Copys Prontas e Cupom GRUPOEDWAN">
+                                    <i class="fa-solid fa-bolt text-amber-300"></i> CRM BioImpedância <span class="bg-white/20 text-[9px] px-1.5 py-0.5 rounded-md uppercase tracking-wider">Copys + Whats</span>
+                                </button>
                             </div>
                         </div>
 
-                        <!-- SEÇÃO EXPANSÍVEL: GESTÃO DE CLIENTES & AVALIAÇÕES (ABERTA DENTRO DO CARD DA BIOIMPEDÂNCIA) -->
+                        <!-- SEÇÃO EXPANSÍVEL: GESTÃO DE CLIENTES & AVALIAÇÕES + CRM BIOIMPEDÂNCIA (DENTRO DO CARD) -->
                         <div id="secao-avaliacoes" class="hidden my-4 bg-white rounded-3xl shadow-xl p-4 sm:p-6 border-2 border-blue-500/30 text-gray-900 transition-all overflow-hidden max-w-full">
+                            <!-- NAVEGAÇÃO POR ABAS DENTRO DO CARD BIOIMPEDÂNCIA -->
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200">
+                                <div class="inline-flex bg-slate-100 p-1 rounded-2xl border border-slate-200 gap-1">
+                                    <button type="button" id="tab-btn-bio-gestao" onclick="alternarAbaBioCard('gestao')" class="px-3.5 py-2 rounded-xl text-xs font-black transition flex items-center gap-1.5 cursor-pointer bg-blue-600 text-white shadow-xs">
+                                        <i class="fa-solid fa-clipboard-user"></i> Gestão de Avaliações
+                                    </button>
+                                    <button type="button" id="tab-btn-bio-crm" onclick="alternarAbaBioCard('crm')" class="px-3.5 py-2 rounded-xl text-xs font-black transition flex items-center gap-1.5 cursor-pointer text-slate-600 hover:bg-white">
+                                        <i class="fa-solid fa-bolt text-purple-600"></i> CRM BioImpedância <span class="bg-purple-100 text-purple-800 text-[9px] px-1.5 py-0.5 rounded-full">Copys & Follow-up</span>
+                                    </button>
+                                </div>
+                                <button type="button" onclick="minimizarSecaoClientes()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-1.5 px-3 rounded-xl transition flex items-center gap-1 cursor-pointer" title="Minimizar Card">
+                                    <i class="fa-solid fa-chevron-up text-[10px]"></i> Minimizar
+                                </button>
+                            </div>
+
+                            <!-- ABA 2: CRM EXCLUSIVO DA BIOIMPEDÂNCIA (COPIAS PRONTAS, FILTROS & CUPOM GRUPOEDWAN) -->
+                            <div id="crm-bio-container" class="hidden space-y-4">
+                                <!-- BANNER CUPOM VIP ILIMITADO GRUPOEDWAN -->
+                                <div class="bg-gradient-to-r from-emerald-950 via-teal-900 to-indigo-950 rounded-2xl p-4 text-white border border-emerald-400/30 shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                                    <div class="flex items-start sm:items-center gap-3">
+                                        <div class="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-amber-300 flex items-center justify-center text-xl shrink-0">
+                                            <i class="fa-solid fa-infinity"></i>
+                                        </div>
+                                        <div>
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <span class="text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full">Cupom VIP Ilimitado</span>
+                                                <span class="font-mono font-black text-base sm:text-lg tracking-widest text-emerald-300 select-all">GRUPOEDWAN</span>
+                                            </div>
+                                            <p class="text-xs text-slate-200 mt-0.5 leading-snug">
+                                                Libera <strong>BioImpedância On-line Grátis e Ilimitada</strong> para seus clientes e convidados! O link abaixo já vai preenchido com o cupom e vinculado ao seu ID.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                        <button type="button" onclick="copiarCupomGrupoEdwan()" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white font-black text-xs py-2 px-3 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+                                            <i class="fa-solid fa-copy text-amber-300"></i> Copiar Cupom
+                                        </button>
+                                        <button type="button" onclick="copiarLinkBioGratisGrupoEdwan()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs py-2 px-3.5 rounded-xl shadow transition flex items-center gap-1.5 cursor-pointer">
+                                            <i class="fa-solid fa-link"></i> Copiar Link Bio Grátis
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- FILTROS INTELIGENTES (SEGMENTAÇÃO DE CLIENTES DA BIOIMPEDÂNCIA) -->
+                                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                                    <button type="button" id="crm-bio-filtro-todos" onclick="selecionarFiltroCrmBio('todos')" class="crm-bio-filtro-btn text-left p-3 rounded-2xl border-2 border-indigo-500 bg-indigo-50 transition cursor-pointer">
+                                        <span class="block text-[10px] font-black uppercase tracking-wider text-indigo-700">👥 Todos</span>
+                                        <span id="crm-bio-count-todos" class="text-lg font-black text-slate-900">0</span>
+                                        <span class="block text-[10px] text-slate-500">Com WhatsApp</span>
+                                    </button>
+                                    <button type="button" id="crm-bio-filtro-antigos" onclick="selecionarFiltroCrmBio('antigos')" class="crm-bio-filtro-btn text-left p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-amber-400 transition cursor-pointer">
+                                        <span class="block text-[10px] font-black uppercase tracking-wider text-amber-700">⏳ Antigos (+30d)</span>
+                                        <span id="crm-bio-count-antigos" class="text-lg font-black text-slate-900">0</span>
+                                        <span class="block text-[10px] text-slate-500">Sumidos p/ reativar</span>
+                                    </button>
+                                    <button type="button" id="crm-bio-filtro-focados" onclick="selecionarFiltroCrmBio('focados')" class="crm-bio-filtro-btn text-left p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-400 transition cursor-pointer">
+                                        <span class="block text-[10px] font-black uppercase tracking-wider text-emerald-700">🔥 Focados</span>
+                                        <span id="crm-bio-count-focados" class="text-lg font-black text-slate-900">0</span>
+                                        <span class="block text-[10px] text-slate-500">Últimos 30 dias</span>
+                                    </button>
+                                    <button type="button" id="crm-bio-filtro-sem_bio" onclick="selecionarFiltroCrmBio('sem_bio')" class="crm-bio-filtro-btn text-left p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-blue-400 transition cursor-pointer">
+                                        <span class="block text-[10px] font-black uppercase tracking-wider text-blue-700">🆕 Sem Bio Ainda</span>
+                                        <span id="crm-bio-count-sem_bio" class="text-lg font-black text-slate-900">0</span>
+                                        <span class="block text-[10px] text-slate-500">Convidar 1ª Bio</span>
+                                    </button>
+                                    <button type="button" id="crm-bio-filtro-recorrentes" onclick="selecionarFiltroCrmBio('recorrentes')" class="crm-bio-filtro-btn text-left p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-purple-400 transition cursor-pointer col-span-2 sm:col-span-1">
+                                        <span class="block text-[10px] font-black uppercase tracking-wider text-purple-700">🏆 Recorrentes</span>
+                                        <span id="crm-bio-count-recorrentes" class="text-lg font-black text-slate-900">0</span>
+                                        <span class="block text-[10px] text-slate-500">2+ avaliações</span>
+                                    </button>
+                                </div>
+
+                                <!-- WORKSPACE DO CRM EM 2 COLUNAS -->
+                                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                                    <!-- COLUNA ESQUERDA: LISTA DE CLIENTES & CONTATO AVULSO -->
+                                    <div class="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-col gap-2.5">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <h4 class="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                                                <i class="fa-solid fa-users text-indigo-600"></i> Contatos da Bio
+                                            </h4>
+                                            <button type="button" onclick="toggleFormContatoAvulsoCrmBio()" class="text-[11px] font-black bg-indigo-100 hover:bg-indigo-200 text-indigo-800 px-2.5 py-1 rounded-lg transition flex items-center gap-1 cursor-pointer">
+                                                <i class="fa-solid fa-user-plus"></i> Novo / Avulso
+                                            </button>
+                                        </div>
+
+                                        <!-- FORMULÁRIO RÁPIDO PARA CONVIDAR NOVO CONTATO (QUE FARÁ A BIO) -->
+                                        <div id="crm-bio-box-avulso" class="hidden bg-white border-2 border-indigo-200 rounded-xl p-3 space-y-2 shadow-xs">
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-[11px] font-black text-indigo-900">🎯 Enviar Bio Grátis p/ Novo Contato</span>
+                                                <button type="button" onclick="toggleFormContatoAvulsoCrmBio(false)" class="text-slate-400 hover:text-slate-600 text-xs cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                                            </div>
+                                            <input type="text" id="crm-bio-avulso-nome" placeholder="Nome da pessoa (Ex: Maria)" class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                            <input type="tel" id="crm-bio-avulso-whats" placeholder="WhatsApp com DDD (Ex: 66999998888)" class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                            <button type="button" onclick="aplicarContatoAvulsoCrmBio()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs py-2 rounded-lg transition cursor-pointer">
+                                                Usar este Contato no Disparador →
+                                            </button>
+                                        </div>
+
+                                        <!-- BUSCA RÁPIDA NO CRM -->
+                                        <div class="relative">
+                                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+                                            <input type="text" id="crm-bio-busca-input" oninput="renderizarListaContatosCrmBio()" placeholder="Filtrar nome ou WhatsApp..." class="w-full pl-8 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                        </div>
+
+                                        <!-- LISTA ROLÁVEL DE CLIENTES -->
+                                        <div id="crm-bio-lista-contatos" class="space-y-1.5 max-h-[460px] overflow-y-auto custom-modal-scrollbar pr-1">
+                                            <div class="text-center text-xs text-slate-400 py-8">Carregando contatos da BioImpedância...</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- COLUNA DIREITA: COPYS PRONTAS & DISPARADOR 1-CLIQUE -->
+                                    <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 flex flex-col gap-3 shadow-xs">
+                                        <!-- CABEÇALHO DO CLIENTE SELECIONADO -->
+                                        <div id="crm-bio-cliente-ativo-card" class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+                                            <div class="min-w-0">
+                                                <div class="flex items-center gap-2 flex-wrap">
+                                                    <span id="crm-bio-sel-nome" class="font-black text-sm sm:text-base truncate">Selecione um contato ao lado</span>
+                                                    <span id="crm-bio-sel-badge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-white/15 text-amber-300">Modo Prévia</span>
+                                                </div>
+                                                <div id="crm-bio-sel-detalhes" class="text-[11px] text-slate-300 mt-0.5">
+                                                    Clique em qualquer cliente da lista ou adicione um contato avulso para personalizar automaticamente.
+                                                </div>
+                                            </div>
+                                            <button type="button" onclick="avancarProximoContatoCrmBio()" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-[11px] px-2.5 py-1.5 rounded-xl transition flex items-center gap-1 cursor-pointer shrink-0" title="Ir para o próximo cliente da fila">
+                                                Próximo <i class="fa-solid fa-forward-step"></i>
+                                            </button>
+                                        </div>
+
+                                        <!-- CATEGORIAS DE COPYS PRONTAS -->
+                                        <div>
+                                            <span class="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1.5">1. Escolha a Estratégia / Categoria da Copy:</span>
+                                            <div class="flex flex-wrap gap-1.5" id="crm-bio-categorias-bar">
+                                                <button type="button" onclick="selecionarCategoriaCopyCrmBio('incentivar_bio')" data-cat="incentivar_bio" class="crm-bio-cat-btn px-2.5 py-1.5 rounded-xl text-[11px] font-black transition cursor-pointer bg-indigo-600 text-white shadow-2xs">
+                                                    🎁 Incentivar Bio Grátis
+                                                </button>
+                                                <button type="button" onclick="selecionarCategoriaCopyCrmBio('reativar_antigos')" data-cat="reativar_antigos" class="crm-bio-cat-btn px-2.5 py-1.5 rounded-xl text-[11px] font-black transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+                                                    ⏳ Reativar Antigos
+                                                </button>
+                                                <button type="button" onclick="selecionarCategoriaCopyCrmBio('focados')" data-cat="focados" class="crm-bio-cat-btn px-2.5 py-1.5 rounded-xl text-[11px] font-black transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+                                                    🔥 Quem Está Focado
+                                                </button>
+                                                <button type="button" onclick="selecionarCategoriaCopyCrmBio('promocao_catalogo')" data-cat="promocao_catalogo" class="crm-bio-cat-btn px-2.5 py-1.5 rounded-xl text-[11px] font-black transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+                                                    🛍️ Promoção & Catálogo
+                                                </button>
+                                                <button type="button" onclick="selecionarCategoriaCopyCrmBio('negocio_herbalife')" data-cat="negocio_herbalife" class="crm-bio-cat-btn px-2.5 py-1.5 rounded-xl text-[11px] font-black transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+                                                    💼 Negócio Herbalife
+                                                </button>
+                                                <button type="button" onclick="selecionarCategoriaCopyCrmBio('minhas_copys')" data-cat="minhas_copys" class="crm-bio-cat-btn px-2.5 py-1.5 rounded-xl text-[11px] font-black transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+                                                    ⭐ Minhas Copys
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- MODELOS PRONTOS DA CATEGORIA SELECIONADA -->
+                                        <div>
+                                            <div class="flex items-center justify-between mb-1.5">
+                                                <span class="text-[10px] font-black uppercase tracking-wider text-slate-500">2. Escolha um Modelo Pronto (clique para aplicar):</span>
+                                                <button type="button" onclick="abrirSalvarMinhaCopyCrmBio()" class="text-[11px] font-black text-indigo-600 hover:text-indigo-800 flex items-center gap-1 cursor-pointer">
+                                                    <i class="fa-solid fa-bookmark"></i> Salvar Texto Atual como Minha Copy
+                                                </button>
+                                            </div>
+                                            <div id="crm-bio-lista-modelos" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                                <!-- Renderizado via JS -->
+                                            </div>
+                                        </div>
+
+                                        <!-- EDITOR DE MENSAGEM PERSONALIZADA -->
+                                        <div class="flex flex-col flex-1">
+                                            <div class="flex items-center justify-between mb-1">
+                                                <label for="crm-bio-textarea-msg" class="text-[10px] font-black uppercase tracking-wider text-slate-500">3. Mensagem Pronta (Você pode editar antes de enviar):</label>
+                                                <span class="text-[10px] text-emerald-700 font-bold">✨ Personalizada com dados reais</span>
+                                            </div>
+                                            <textarea id="crm-bio-textarea-msg" rows="7" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-2xl text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 leading-relaxed resize-y"></textarea>
+                                        </div>
+
+                                        <!-- AÇÕES FINAIS DE ENVIO -->
+                                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                            <button type="button" onclick="copiarMensagemCrmBio()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-xs py-2.5 px-4 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+                                                <i class="fa-solid fa-copy text-slate-600"></i> Copiar Mensagem
+                                            </button>
+                                            <button type="button" onclick="enviarWhatsAppCrmBio()" class="flex-1 sm:flex-initial bg-[#25D366] hover:bg-[#1ebd5a] text-white font-black text-xs sm:text-sm py-2.5 px-5 rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                                                <i class="fa-brands fa-whatsapp text-base"></i> Enviar no WhatsApp Agora
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ABA 1: GESTÃO DE AVALIAÇÕES (TABELA EXISTENTE) -->
+                            <div id="painel-lista-avaliacoes-wrapper">
                             <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4 border-b border-gray-100 pb-3">
                                 <div>
                                     <div class="flex items-center gap-1.5 mb-1">
@@ -1005,17 +1198,24 @@
                                     <i class="fa-solid fa-chevron-up mr-2 text-xs text-gray-500"></i> Minimizar Lista de Clientes
                                 </button>
                             </div>
+                            </div> <!-- /#painel-lista-avaliacoes-wrapper -->
                         </div>
                     </div>
 
-                    <!-- RODAPÉ DO CARD: BOTÃO GESTÃO DE AVALIAÇÕES -->
-                    <div class="relative z-10 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                        <span class="text-[11px] text-slate-400 font-medium">Fichas & Evolução</span>
-                        <button type="button" onclick="toggleSecaoAvaliacoes(event)" class="bg-blue-600 hover:bg-blue-700 text-white font-black text-xs py-2.5 px-4 rounded-xl shadow-xs transition flex items-center justify-center space-x-1.5 cursor-pointer whitespace-nowrap">
-                            <i class="fa-solid fa-chart-line text-xs"></i>
-                            <span id="label-toggle-avaliacoes">Gestão de Avaliações</span>
-                            <i id="icone-toggle-avaliacoes" class="fa-solid fa-chevron-down text-[10px] ml-0.5 transition-transform duration-200"></i>
-                        </button>
+                    <!-- RODAPÉ DO CARD: BOTÕES CRM BIO E GESTÃO DE AVALIAÇÕES -->
+                    <div class="relative z-10 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[11px] text-slate-400 font-medium">Fichas, Evolução & CRM</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="abrirCrmBioImpedancia(event)" class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-black text-xs py-2.5 px-3 rounded-xl shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap" title="Abrir CRM Exclusivo da BioImpedância">
+                                <i class="fa-solid fa-comments-dollar text-amber-300 text-xs"></i>
+                                <span>CRM Bio</span>
+                            </button>
+                            <button type="button" onclick="toggleSecaoAvaliacoes(event)" class="bg-blue-600 hover:bg-blue-700 text-white font-black text-xs py-2.5 px-3.5 rounded-xl shadow-xs transition flex items-center justify-center space-x-1.5 cursor-pointer whitespace-nowrap">
+                                <i class="fa-solid fa-chart-line text-xs"></i>
+                                <span id="label-toggle-avaliacoes">Gestão de Avaliações</span>
+                                <i id="icone-toggle-avaliacoes" class="fa-solid fa-chevron-down text-[10px] ml-0.5 transition-transform duration-200"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -25232,10 +25432,16 @@ Assim que confirmar seu pedido no site me envie o comprovante ou resumo aqui par
                 if (cardBio) {
                     cardBio.classList.add('md:col-span-2', 'lg:col-span-3');
                 }
+                if (typeof alternarAbaBioCard === 'function') alternarAbaBioCard('gestao');
                 carregarAvaliacoes();
                 secao.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             } else {
-                minimizarSecaoClientes();
+                const crmDiv = document.getElementById('crm-bio-container');
+                if (crmDiv && !crmDiv.classList.contains('hidden') && typeof alternarAbaBioCard === 'function') {
+                    alternarAbaBioCard('gestao');
+                } else {
+                    minimizarSecaoClientes();
+                }
             }
         }
         window.toggleSecaoAvaliacoes = toggleSecaoAvaliacoes;
@@ -25758,6 +25964,12 @@ Assim que confirmar seu pedido no site me envie o comprovante ou resumo aqui par
                 return b.dataReferencia - a.dataReferencia;
             });
 
+            // Salva grupos completos (sem filtro de texto) para o CRM BioImpedância
+            window.gruposClientesBioCache = grupos.slice();
+            if (typeof atualizarContadoresCrmBio === 'function') {
+                try { atualizarContadoresCrmBio(); } catch(eCrm) {}
+            }
+
             // Aplica filtro de pesquisa se digitado
             if (filtroBuscaCliente) {
                 grupos = grupos.filter(g => {
@@ -25910,6 +26122,9 @@ Assim que confirmar seu pedido no site me envie o comprovante ou resumo aqui par
                     <td class="p-3 sm:p-4 text-right whitespace-nowrap">
                         <div class="inline-flex items-center space-x-1.5">
                             ${whatsHref ? `
+                                <button type="button" onclick="abrirCrmBioParaCliente('${grupo.key}')" title="Abrir CRM BioImpedância com Copys Prontas para este cliente" class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-black px-2.5 py-1.5 rounded-xl text-xs sm:text-sm transition shadow-sm inline-flex items-center cursor-pointer">
+                                    <i class="fa-solid fa-bolt text-amber-300 mr-1 text-xs"></i> CRM
+                                </button>
                                 <a href="https://wa.me/${whatsHref}" target="_blank" title="Chamar Cliente no WhatsApp" class="bg-[#25D366] hover:bg-[#1ebd5a] text-white font-black px-2.5 py-1.5 rounded-xl text-xs sm:text-sm transition shadow-sm inline-flex items-center cursor-pointer">
                                     <i class="fa-brands fa-whatsapp mr-1 text-sm"></i> Whats
                                 </a>
@@ -46507,6 +46722,692 @@ Acesse a página oficial para reservar sua vaga antes que feche o lote:
         window.addEventListener('storage', function(e) {
             if (e.key === 'litrao_banner_grupo_vip_config') sincronizarUiBannerGrupoVip();
         });
+
+
+        // =========================================================================
+        // CRM EXCLUSIVO DA BIOIMPEDÂNCIA (DENTRO DO CARD BIOIMPEDÂNCIA ON-LINE)
+        // Cupom VIP Ilimitado: GRUPOEDWAN + Copys Prontas + Segmentação Inteligente
+        // =========================================================================
+        window.gruposClientesBioCache = window.gruposClientesBioCache || [];
+        let crmBioFiltroAtual = 'todos';
+        let crmBioCategoriaAtual = 'incentivar_bio';
+        let crmBioModeloIdxAtual = 0;
+        let crmBioContatoSelecionado = null;
+        let crmBioListaFiltradaAtual = [];
+        const CRM_BIO_CUPOM_VIP = 'GRUPOEDWAN';
+
+        function obterBaseUrlCrmBio() {
+            let base = window.location.origin;
+            if (!base || base.includes('localhost') || base.includes('127.0.0.1') || base.startsWith('file')) {
+                base = 'https://litraodoreset.com.br';
+            }
+            return base.replace(/\/+$/, '');
+        }
+
+        function obterLinksConsultorCrmBio() {
+            const cons = (typeof consultorAtual !== 'undefined' && consultorAtual) ? consultorAtual : {};
+            const hid = String(cons.herbalife_id || '433005811').trim();
+            const slug = String(cons.slug || hid).trim();
+            const base = obterBaseUrlCrmBio();
+            const nomeConsultor = (cons.nome_espaco || '').replace(/<!--[\s\S]*?-->/g, '').split('|')[0].split('•')[0].trim() || 'seu Consultor de Bem-Estar';
+            return {
+                hid,
+                slug,
+                nomeConsultor,
+                linkBioGratis: `${base}/avaliacao.html?codigo=${CRM_BIO_CUPOM_VIP}&id=${encodeURIComponent(hid)}`,
+                linkLoja: `${base}/${encodeURIComponent(slug)}`,
+                linkCatalogo: `${base}/catalogo.html?c=${encodeURIComponent(slug)}`
+            };
+        }
+
+        function calcularDiasSemBio(grupo) {
+            if (!grupo || !grupo.temBio || !grupo.itensBio || grupo.itensBio.length === 0) return null;
+            const ultima = grupo.itensBio[0];
+            const dt = new Date(ultima.criado_em).getTime();
+            if (!dt || isNaN(dt)) return null;
+            return Math.max(0, Math.floor((Date.now() - dt) / (1000 * 60 * 60 * 24)));
+        }
+
+        function obterStorageContatadosHojeCrmBio() {
+            const hoje = new Date().toISOString().slice(0, 10);
+            const chave = `crm_bio_contatados_${hoje}`;
+            try {
+                return JSON.parse(localStorage.getItem(chave) || '{}');
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function marcarContatadoHojeCrmBio(whatsLimpo) {
+            if (!whatsLimpo) return;
+            const hoje = new Date().toISOString().slice(0, 10);
+            const chave = `crm_bio_contatados_${hoje}`;
+            const mapa = obterStorageContatadosHojeCrmBio();
+            mapa[whatsLimpo] = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            try {
+                localStorage.setItem(chave, JSON.stringify(mapa));
+            } catch (_) {}
+        }
+
+        function obterMinhasCopysCrmBio() {
+            const hid = (typeof consultorAtual !== 'undefined' && consultorAtual?.herbalife_id) ? consultorAtual.herbalife_id : 'padrao';
+            try {
+                const raw = localStorage.getItem(`crm_bio_minhas_copys_${hid}`);
+                const arr = JSON.parse(raw || '[]');
+                return Array.isArray(arr) ? arr : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function salvarMinhasCopysCrmBio(lista) {
+            const hid = (typeof consultorAtual !== 'undefined' && consultorAtual?.herbalife_id) ? consultorAtual.herbalife_id : 'padrao';
+            try {
+                localStorage.setItem(`crm_bio_minhas_copys_${hid}`, JSON.stringify(lista));
+            } catch (_) {}
+        }
+
+        const CRM_BIO_BIBLIOTECA_COPYS = {
+            incentivar_bio: [
+                {
+                    titulo: '🎁 Convite Bio Grátis (VIP)',
+                    desc: 'Convite leve liberando o cupom GRUPOEDWAN ilimitado',
+                    texto: `Oi {NOME}, tudo bem? 😊🌿\n\nEstou liberando hoje um presente especial: a sua *Avaliação de Bioimpedância On-line 100% GRÁTIS* para você descobrir como está seu metabolismo, medidas e composição corporal sem sair de casa!\n\nÉ super rápido (leva 2 minutinhos). Basta clicar no link abaixo (o cupom VIP *{CUPOM}* já vai ativado):\n👉 {LINK_BIO_GRATIS}\n\nAssim que preencher, eu analiso tudo pessoalmente e te mando o seu resultado detalhado aqui no WhatsApp! Bora fazer a sua hoje? 💪✨`
+                },
+                {
+                    titulo: '📊 Curiosidade & Raio-X Corporal',
+                    desc: 'Gera interesse pelos índices de saúde e medidas',
+                    texto: `Olá {NOME}! Tudo certinho? 👋✨\n\nVocê sabia que o peso na balança sozinho não mostra tudo? Muitas vezes a gente desincha, perde medidas e melhora o metabolismo sem nem perceber!\n\nLiberei o cupom ilimitado *{CUPOM}* para você fazer a sua *Bioimpedância On-line Gratuita* comigo e receber seu diagnóstico completo:\n🔗 {LINK_BIO_GRATIS}\n\nFaz agora rapidinho em jejum ou com suas medidas atuais e me avisa quando enviar! 🚀`
+                },
+                {
+                    titulo: '⚡ Lembrete Rápido (1ª Avaliação)',
+                    desc: 'Ideal para quem comprou o kit e ainda não avaliou',
+                    texto: `Oi {NOME}! 🌿💚\n\nVi aqui no meu sistema que você ainda não registrou a sua *1ª Bioimpedância On-line*! Ela é fundamental para compararmos o seu antes e depois e celebrarmos cada resultado seu.\n\nJá deixei seu acesso gratuito e ilimitado liberado com o cupom *{CUPOM}* neste link:\n👉 {LINK_BIO_GRATIS}\n\nPreenche lá agora rapidinho que eu já gero a sua ficha personalizada! 📲🔥`
+                }
+            ],
+            reativar_antigos: [
+                {
+                    titulo: '⏳ Saudade & Atualização Grátis',
+                    desc: 'Resgata quem fez há mais de 30 dias usando o histórico real',
+                    texto: `Oi {NOME}, tudo bem por aí? 😊🌿\n\nEstava revisando as fichas de evolução aqui no meu painel e vi que a sua última bioimpedância foi {TEMPO_ULTIMA_BIO}{TRECHO_ULTIMO_PESO}!\n\nQue tal fazermos uma nova avaliação hoje *100% GRATUITA* só para comparar como seu corpo evoluiu de lá pra cá?\n\nLiberei o cupom VIP ilimitado *{CUPOM}* para você atualizar sua ficha em 2 minutinhos:\n👉 {LINK_BIO_GRATIS}\n\nMe chama assim que preencher que eu preparo seu comparativo de evolução! 💚✨`
+                },
+                {
+                    titulo: '🔄 Recomeço Sem Culpa',
+                    desc: 'Acolhedora para quem perdeu o ritmo e quer retomar',
+                    texto: `Olá {NOME}! Passando para te mandar um abraço e saber como você está! 🤗🌿\n\nIndependente de como foram as últimas semanas, o melhor dia para retomar o cuidado com a nossa saúde é hoje — sem pressão e no seu ritmo.\n\nDeixei sua *Bioimpedância On-line Grátis* liberada novamente com o cupom *{CUPOM}* para marcarmos esse novo ponto de partida juntos:\n🔗 {LINK_BIO_GRATIS}\n\nBora fazer um check-in rapidinho hoje? Estou aqui para te apoiar! 💪💚`
+                },
+                {
+                    titulo: '🎯 Desafio de Evolução',
+                    desc: 'Chama para nova pesagem e acompanhamento próximo',
+                    texto: `Oi {NOME}! Tudo ótimo? 🚀\n\nFaz {TEMPO_ULTIMA_BIO} desde a sua última bioimpedância registrada aqui comigo. Estamos abrindo uma nova rodada de acompanhamento próximo para secar medidas e recuperar energia!\n\nO primeiro passo é gratuito: atualize sua Bioimpedância On-line com o cupom *{CUPOM}* aqui:\n👉 {LINK_BIO_GRATIS}\n\nAssim que você enviar, já te mando o diagnóstico atualizado + dicas práticas para esta semana! Topa? 🔥🌿`
+                }
+            ],
+            focados: [
+                {
+                    titulo: '🔥 Parabéns pelo Foco!',
+                    desc: 'Valoriza a constância e motiva o próximo check-in',
+                    texto: `Oi {NOME}! Passando aqui para te dar os PARABÉNS pela sua disciplina e foco! 👏🔥\n\nVi no meu painel que você está mantendo sua Bioimpedância em dia{TRECHO_ULTIMO_PESO} — é exatamente essa constância que constrói resultados definitivos!\n\nComo está sua energia, hidratação e rotina nesta semana? Sempre que quiser registrar um novo check-in de evolução, seu cupom VIP *{CUPOM}* continua ilimitado aqui:\n👉 {LINK_BIO_GRATIS}\n\nConta comigo no que precisar! 💚💪`
+                },
+                {
+                    titulo: '📈 Hora de Comparar Evolução',
+                    desc: 'Estimula a nova medição semanal para ver progresso',
+                    texto: `E aí {NOME}, firme no foco? 💪🌿\n\nQuem acompanha os números evolui 3x mais rápido! Que tal já fazer seu próximo registro na Bioimpedância On-line para compararmos peso, cintura e evolução no gráfico?\n\nÉ só clicar aqui (cupom *{CUPOM}* já liberado grátis):\n🔗 {LINK_BIO_GRATIS}\n\nManda lá que eu já confiro seu comparativo e te dou o feedback! 🚀✨`
+                },
+                {
+                    titulo: '💧 Check-in de Rotina & Resultado',
+                    desc: 'Acompanhamento consultivo que fideliza o cliente',
+                    texto: `Oi {NOME}, tudo bem? 😊✨\n\nPassando rapidinho para saber como está a sua semana no foco: conseguiu bater sua meta de água hoje e manter sua nutrição em dia?\n\nSe tiver qualquer dúvida ou quiser ajustar sua rotina para potencializar seus resultados, me fala aqui! Estou acompanhando de perto sua evolução. 💚🌿`
+                }
+            ],
+            promocao_catalogo: [
+                {
+                    titulo: '🛍️ Catálogo Digital Atualizado',
+                    desc: 'Envia o link direto do Catálogo Herbalife do consultor',
+                    texto: `Oi {NOME}, tudo bem? 😊🌿\n\nComo você já faz acompanhamento comigo pela Bioimpedância, quero te avisar em primeira mão que o nosso *Catálogo Digital Herbalife* está atualizado com shakes, chás, fibras, proteínas e opções práticas para potencializar ainda mais seus resultados!\n\nDá uma olhadinha nas novidades e condições especiais aqui:\n👉 {LINK_CATALOGO}\n\nSe quiser recomendação do que combina melhor com o resultado da sua última bioimpedância, é só me chamar aqui! 💚✨`
+                },
+                {
+                    titulo: '🥤 Promoção Litrão do Reset',
+                    desc: 'Divulga os pacotes do Litrão do Reset com link da loja',
+                    texto: `Olá {NOME}! Tudo ótimo? 🔥🥤\n\nPassando para te lembrar das nossas opções da semana do *Litrão do Reset* para acelerar a hidratação, desinchar e dar aquele gás na sua rotina!\n\nVocê pode escolher seu kit direto pelo meu cardápio on-line (com opção de retirada ou entrega):\n👉 {LINK_LOJA}\n\nQuer que eu já separe o seu para garantir a disponibilidade? Me avisa aqui! 💚🚀`
+                },
+                {
+                    titulo: '🎁 Condição Especial p/ Clientes da Bio',
+                    desc: 'Oferta exclusiva para quem está na base da bioimpedância',
+                    texto: `Oi {NOME}! 🌿✨\n\nEsta semana preparei condições especiais para quem já faz parte do nosso acompanhamento de Bioimpedância!\n\nTanto os kits do *Litrão do Reset* quanto a linha completa de nutrição no *Catálogo Oficial* estão com atendimento prioritário para você:\n🥤 Kits Litrão: {LINK_LOJA}\n🛍️ Catálogo Completo: {LINK_CATALOGO}\n\nMe diz qual é seu objetivo principal agora (desinchar, energia, secar ou massa magra) que eu monto a melhor combinação pra você! 💪💚`
+                }
+            ],
+            negocio_herbalife: [
+                {
+                    titulo: '💼 Convite Renda Extra (Leve)',
+                    desc: 'Abordagem natural para quem já gosta dos produtos/bio',
+                    texto: `Oi {NOME}, tudo bem? 😊✨\n\nPensei em você hoje! Como você já conhece de perto o nosso trabalho de bem-estar e acompanhamento pela Bioimpedância, queria te fazer um convite super leve:\n\nVocê já pensou em transformar esse estilo de vida saudável em uma *renda extra* (ou até renda principal) trabalhando com a *Herbalife* usando o celular e nossas ferramentas prontas?\n\nNo nosso link oficial você pode conhecer como funciona o cadastro como Distribuidor Independente com todo o meu suporte passo a passo:\n👉 {LINK_LOJA}\n\nSe tiver curiosidade, me responde com um "Quero saber" que eu te explico em 2 minutos sem compromisso! 🚀💚`
+                },
+                {
+                    titulo: '🚀 Oportunidade + Ferramentas Prontas',
+                    desc: 'Destaca o sistema digital pronto (Bio + Loja + Catálogo)',
+                    texto: `Olá {NOME}! Tudo certinho? 🌟\n\nEstamos expandindo a nossa equipe Herbalife e buscando pessoas comunicativas e que gostam de saúde e bem-estar para empreender conosco!\n\nO melhor é que hoje você não começa do zero: já entra com *Bioimpedância On-line*, *Catálogo Digital* e todo o nosso treinamento e acompanhamento de equipe.\n\nDá uma olhada aqui na página do nosso projeto:\n👉 {LINK_LOJA}\n\nFaz sentido conversarmos rapidinho para eu te mostrar como funciona na prática? 💼🔥`
+                },
+                {
+                    titulo: '🌱 Cliente VIP / Desconto Direto',
+                    desc: 'Excelente porta de entrada para fidelização e negócio',
+                    texto: `Oi {NOME}! 💚🌿\n\nSabia que você pode ter seu próprio cadastro oficial na *Herbalife* para comprar com descontos exclusivos para consumo próprio e ainda ter a liberdade de indicar para amigas e família gerando renda extra?\n\nSe quiser saber como ativar o seu cadastro oficial com a minha mentoria, dá uma olhada aqui:\n👉 {LINK_LOJA}\n\nQualquer dúvida estou por aqui! 😊✨`
+                }
+            ]
+        };
+
+        function abrirCrmBioImpedancia(e) {
+            if (e && e.stopPropagation) e.stopPropagation();
+            const secao = document.getElementById('secao-avaliacoes');
+            const cardBio = document.getElementById('card-bioimpedancia-topo');
+            const label = document.getElementById('label-toggle-avaliacoes');
+            const icone = document.getElementById('icone-toggle-avaliacoes');
+
+            if (secao && secao.classList.contains('hidden')) {
+                secao.classList.remove('hidden');
+                if (label) label.innerText = 'Minimizar Avaliações';
+                if (icone) icone.className = 'fa-solid fa-chevron-up text-[10px] ml-0.5 transition-transform duration-200';
+                if (cardBio) cardBio.classList.add('md:col-span-2', 'lg:col-span-3');
+                if (!window.gruposClientesBioCache || window.gruposClientesBioCache.length === 0) {
+                    if (typeof carregarAvaliacoes === 'function') carregarAvaliacoes();
+                }
+            }
+
+            alternarAbaBioCard('crm');
+            if (secao) secao.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        window.abrirCrmBioImpedancia = abrirCrmBioImpedancia;
+
+        function alternarAbaBioCard(aba) {
+            const crmDiv = document.getElementById('crm-bio-container');
+            const gestaoDiv = document.getElementById('painel-lista-avaliacoes-wrapper');
+            const btnGestao = document.getElementById('tab-btn-bio-gestao');
+            const btnCrm = document.getElementById('tab-btn-bio-crm');
+            if (!crmDiv || !gestaoDiv) return;
+
+            if (aba === 'crm') {
+                gestaoDiv.classList.add('hidden');
+                crmDiv.classList.remove('hidden');
+                if (btnCrm) btnCrm.className = 'px-3.5 py-2 rounded-xl text-xs font-black transition flex items-center gap-1.5 cursor-pointer bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs';
+                if (btnGestao) btnGestao.className = 'px-3.5 py-2 rounded-xl text-xs font-black transition flex items-center gap-1.5 cursor-pointer text-slate-600 hover:bg-white';
+                renderizarCrmBioImpedancia();
+            } else {
+                crmDiv.classList.add('hidden');
+                gestaoDiv.classList.remove('hidden');
+                if (btnGestao) btnGestao.className = 'px-3.5 py-2 rounded-xl text-xs font-black transition flex items-center gap-1.5 cursor-pointer bg-blue-600 text-white shadow-xs';
+                if (btnCrm) btnCrm.className = 'px-3.5 py-2 rounded-xl text-xs font-black transition flex items-center gap-1.5 cursor-pointer text-slate-600 hover:bg-white';
+            }
+        }
+        window.alternarAbaBioCard = alternarAbaBioCard;
+
+        function abrirCrmBioParaCliente(grupoKey) {
+            abrirCrmBioImpedancia();
+            const grupos = window.gruposClientesBioCache || [];
+            const encontrado = grupos.find(g => g.key === grupoKey);
+            if (!encontrado) return;
+
+            selecionarFiltroCrmBio('todos');
+            selecionarContatoCrmBio(encontrado);
+
+            // Escolhe automaticamente a categoria mais estratégica para o momento do cliente
+            const dias = calcularDiasSemBio(encontrado);
+            if (!encontrado.temBio) {
+                selecionarCategoriaCopyCrmBio('incentivar_bio');
+            } else if (dias !== null && dias > 30) {
+                selecionarCategoriaCopyCrmBio('reativar_antigos');
+            } else {
+                selecionarCategoriaCopyCrmBio('focados');
+            }
+        }
+        window.abrirCrmBioParaCliente = abrirCrmBioParaCliente;
+
+        function copiarCupomGrupoEdwan() {
+            const texto = CRM_BIO_CUPOM_VIP;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(texto).then(() => {
+                    if (typeof mostrarNotificacaoFlutuante === 'function') {
+                        mostrarNotificacaoFlutuante('Cupom GRUPOEDWAN copiado!', 'sucesso');
+                    } else {
+                        alert('✅ Cupom GRUPOEDWAN copiado!');
+                    }
+                }).catch(() => prompt('Copie o cupom VIP ilimitado:', texto));
+            } else {
+                prompt('Copie o cupom VIP ilimitado:', texto);
+            }
+        }
+        window.copiarCupomGrupoEdwan = copiarCupomGrupoEdwan;
+
+        function copiarLinkBioGratisGrupoEdwan() {
+            const { linkBioGratis } = obterLinksConsultorCrmBio();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(linkBioGratis).then(() => {
+                    if (typeof mostrarNotificacaoFlutuante === 'function') {
+                        mostrarNotificacaoFlutuante('Link da BioImpedância Grátis (GRUPOEDWAN) copiado!', 'sucesso');
+                    } else {
+                        alert('✅ Link da BioImpedância Grátis copiado:\n' + linkBioGratis);
+                    }
+                }).catch(() => prompt('Copie o link da BioImpedância Grátis:', linkBioGratis));
+            } else {
+                prompt('Copie o link da BioImpedância Grátis:', linkBioGratis);
+            }
+        }
+        window.copiarLinkBioGratisGrupoEdwan = copiarLinkBioGratisGrupoEdwan;
+
+        function classificarContatosCrmBio() {
+            const todos = (window.gruposClientesBioCache || []).filter(g => {
+                const w = (g.whatsExibicao || '').replace(/\D/g, '');
+                return w && w.length >= 8 && !(g.whatsExibicao || '').toLowerCase().includes('sem whats');
+            });
+
+            const antigos = [];
+            const focados = [];
+            const semBio = [];
+            const recorrentes = [];
+
+            todos.forEach(g => {
+                const dias = calcularDiasSemBio(g);
+                if (!g.temBio) {
+                    semBio.push(g);
+                } else {
+                    if (dias !== null && dias > 30) antigos.push(g);
+                    else focados.push(g);
+                    if (g.totalBio >= 2) recorrentes.push(g);
+                }
+            });
+
+            return { todos, antigos, focados, sem_bio: semBio, recorrentes };
+        }
+
+        function atualizarContadoresCrmBio() {
+            const seg = classificarContatosCrmBio();
+            const mapIds = {
+                'crm-bio-count-todos': seg.todos.length,
+                'crm-bio-count-antigos': seg.antigos.length,
+                'crm-bio-count-focados': seg.focados.length,
+                'crm-bio-count-sem_bio': seg.sem_bio.length,
+                'crm-bio-count-recorrentes': seg.recorrentes.length
+            };
+            Object.entries(mapIds).forEach(([id, val]) => {
+                const el = document.getElementById(id);
+                if (el) el.innerText = val;
+            });
+        }
+
+        function renderizarCrmBioImpedancia() {
+            atualizarContadoresCrmBio();
+            renderizarListaContatosCrmBio();
+            renderizarModelosCopyCrmBio();
+            if (!crmBioContatoSelecionado && crmBioListaFiltradaAtual.length > 0) {
+                selecionarContatoCrmBio(crmBioListaFiltradaAtual[0]);
+            } else {
+                aplicarCopySelecionadaNoEditorCrmBio();
+            }
+        }
+        window.renderizarCrmBioImpedancia = renderizarCrmBioImpedancia;
+
+        function selecionarFiltroCrmBio(filtro) {
+            crmBioFiltroAtual = filtro;
+            const botoes = document.querySelectorAll('.crm-bio-filtro-btn');
+            botoes.forEach(btn => {
+                btn.classList.remove('border-indigo-500', 'bg-indigo-50', 'border-amber-500', 'bg-amber-50', 'border-emerald-500', 'bg-emerald-50', 'border-blue-500', 'bg-blue-50', 'border-purple-500', 'bg-purple-50');
+                btn.classList.add('border-slate-200', 'bg-white');
+            });
+
+            const ativo = document.getElementById(`crm-bio-filtro-${filtro}`);
+            if (ativo) {
+                ativo.classList.remove('border-slate-200', 'bg-white');
+                if (filtro === 'antigos') ativo.classList.add('border-amber-500', 'bg-amber-50');
+                else if (filtro === 'focados') ativo.classList.add('border-emerald-500', 'bg-emerald-50');
+                else if (filtro === 'sem_bio') ativo.classList.add('border-blue-500', 'bg-blue-50');
+                else if (filtro === 'recorrentes') ativo.classList.add('border-purple-500', 'bg-purple-50');
+                else ativo.classList.add('border-indigo-500', 'bg-indigo-50');
+            }
+
+            // Sugere categoria de copy alinhada ao filtro
+            if (filtro === 'antigos') selecionarCategoriaCopyCrmBio('reativar_antigos');
+            else if (filtro === 'focados') selecionarCategoriaCopyCrmBio('focados');
+            else if (filtro === 'sem_bio') selecionarCategoriaCopyCrmBio('incentivar_bio');
+
+            renderizarListaContatosCrmBio();
+        }
+        window.selecionarFiltroCrmBio = selecionarFiltroCrmBio;
+
+        function renderizarListaContatosCrmBio() {
+            const container = document.getElementById('crm-bio-lista-contatos');
+            if (!container) return;
+
+            const seg = classificarContatosCrmBio();
+            let lista = seg[crmBioFiltroAtual] || seg.todos;
+
+            const termo = (document.getElementById('crm-bio-busca-input')?.value || '').trim().toLowerCase();
+            if (termo) {
+                lista = lista.filter(g =>
+                    (g.nomeExibicao || '').toLowerCase().includes(termo) ||
+                    (g.whatsExibicao || '').toLowerCase().includes(termo)
+                );
+            }
+
+            crmBioListaFiltradaAtual = lista;
+            const contatadosHoje = obterStorageContatadosHojeCrmBio();
+
+            if (lista.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 px-3 bg-white rounded-xl border border-dashed border-slate-300">
+                        <i class="fa-solid fa-user-check text-2xl text-slate-300 mb-2"></i>
+                        <p class="text-xs font-bold text-slate-600">Nenhum contato neste filtro.</p>
+                        <p class="text-[11px] text-slate-400 mt-1">Você pode trocar o filtro acima ou clicar em <strong>+ Novo / Avulso</strong> para convidar alguém para a Bio Grátis!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = '';
+            lista.forEach(g => {
+                const dias = calcularDiasSemBio(g);
+                const whatsLimpo = (g.whatsExibicao || '').replace(/\D/g, '');
+                const horaContatado = contatadosHoje[whatsLimpo];
+                const isSel = crmBioContatoSelecionado && crmBioContatoSelecionado.key === g.key;
+
+                let tagHtml = '';
+                if (!g.temBio) {
+                    tagHtml = '<span class="text-[9px] font-black bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded-full">🆕 Sem Bio</span>';
+                } else if (dias !== null && dias > 30) {
+                    tagHtml = `<span class="text-[9px] font-black bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full">⏳ ${dias}d sem Bio</span>`;
+                } else {
+                    tagHtml = `<span class="text-[9px] font-black bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-full">🔥 ${dias === 0 ? 'Hoje' : dias + 'd atrás'}</span>`;
+                }
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `w-full text-left p-2.5 rounded-xl border transition cursor-pointer flex items-start justify-between gap-2 ${isSel ? 'bg-indigo-600 text-white border-indigo-700 shadow-sm' : 'bg-white hover:bg-indigo-50/60 text-slate-800 border-slate-200'}`;
+                btn.onclick = () => selecionarContatoCrmBio(g);
+
+                const pesoTxt = (g.temBio && g.itemPrincipal?.peso) ? `${g.itemPrincipal.peso} kg` : 'Sem peso';
+                btn.innerHTML = `
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="font-black text-xs truncate ${isSel ? 'text-white' : 'text-slate-900'}">${g.nomeExibicao}</span>
+                            ${horaContatado ? `<span class="text-[9px] font-black px-1.5 py-0.5 rounded-full ${isSel ? 'bg-emerald-400 text-slate-950' : 'bg-emerald-100 text-emerald-800'}">✅ ${horaContatado}</span>` : ''}
+                        </div>
+                        <div class="text-[11px] ${isSel ? 'text-indigo-100' : 'text-slate-500'} mt-0.5 flex items-center gap-2 flex-wrap">
+                            <span><i class="fa-brands fa-whatsapp mr-0.5"></i> ${g.whatsExibicao}</span>
+                            <span>• ${pesoTxt}</span>
+                            ${g.totalBio > 0 ? `<span>• ${g.totalBio} bio${g.totalBio > 1 ? 's' : ''}</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="shrink-0 flex flex-col items-end gap-1">
+                        ${isSel ? '<span class="text-[9px] font-black bg-white/20 text-white px-1.5 py-0.5 rounded-full">Ativo</span>' : tagHtml}
+                    </div>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        function selecionarContatoCrmBio(contato) {
+            crmBioContatoSelecionado = contato;
+            const nomeEl = document.getElementById('crm-bio-sel-nome');
+            const badgeEl = document.getElementById('crm-bio-sel-badge');
+            const detEl = document.getElementById('crm-bio-sel-detalhes');
+
+            if (contato) {
+                const dias = calcularDiasSemBio(contato);
+                if (nomeEl) nomeEl.innerText = contato.nomeExibicao || 'Cliente';
+                if (badgeEl) {
+                    if (contato.isAvulso) badgeEl.innerText = '✨ Novo Contato (1ª Bio)';
+                    else if (!contato.temBio) badgeEl.innerText = '🆕 Sem Bio Ainda';
+                    else if (dias !== null && dias > 30) badgeEl.innerText = `⏳ ${dias} dias sem Bio`;
+                    else badgeEl.innerText = `🔥 Focado (${dias === 0 ? 'hoje' : dias + 'd'})`;
+                }
+                if (detEl) {
+                    const pesoTxt = (contato.temBio && contato.itemPrincipal?.peso) ? ` • Último Peso: ${contato.itemPrincipal.peso} kg` : '';
+                    const totalBioTxt = contato.totalBio ? ` • ${contato.totalBio} bioimpedância(s)` : '';
+                    detEl.innerText = `WhatsApp: ${contato.whatsExibicao || 'Não informado'}${pesoTxt}${totalBioTxt}`;
+                }
+            }
+
+            renderizarListaContatosCrmBio();
+            aplicarCopySelecionadaNoEditorCrmBio();
+        }
+
+        function avancarProximoContatoCrmBio() {
+            if (!crmBioListaFiltradaAtual || crmBioListaFiltradaAtual.length === 0) return;
+            if (!crmBioContatoSelecionado) {
+                selecionarContatoCrmBio(crmBioListaFiltradaAtual[0]);
+                return;
+            }
+            const idxAtual = crmBioListaFiltradaAtual.findIndex(c => c.key === crmBioContatoSelecionado.key);
+            const proximoIdx = (idxAtual + 1) % crmBioListaFiltradaAtual.length;
+            selecionarContatoCrmBio(crmBioListaFiltradaAtual[proximoIdx]);
+        }
+        window.avancarProximoContatoCrmBio = avancarProximoContatoCrmBio;
+
+        function toggleFormContatoAvulsoCrmBio(forcarEstado) {
+            const box = document.getElementById('crm-bio-box-avulso');
+            if (!box) return;
+            if (typeof forcarEstado === 'boolean') {
+                box.classList.toggle('hidden', !forcarEstado);
+            } else {
+                box.classList.toggle('hidden');
+            }
+            if (!box.classList.contains('hidden')) {
+                document.getElementById('crm-bio-avulso-nome')?.focus();
+            }
+        }
+        window.toggleFormContatoAvulsoCrmBio = toggleFormContatoAvulsoCrmBio;
+
+        function aplicarContatoAvulsoCrmBio() {
+            const nome = (document.getElementById('crm-bio-avulso-nome')?.value || '').trim();
+            const whats = (document.getElementById('crm-bio-avulso-whats')?.value || '').trim();
+            if (!nome || !whats) {
+                alert('Informe o Nome e o WhatsApp da pessoa para personalizar o convite!');
+                return;
+            }
+            const contatoAvulso = {
+                key: 'avulso_' + Date.now(),
+                nomeExibicao: nome,
+                whatsExibicao: whats,
+                temBio: false,
+                totalBio: 0,
+                itensBio: [],
+                itemPrincipal: {},
+                isAvulso: true
+            };
+            toggleFormContatoAvulsoCrmBio(false);
+            selecionarContatoCrmBio(contatoAvulso);
+            selecionarCategoriaCopyCrmBio('incentivar_bio');
+        }
+        window.aplicarContatoAvulsoCrmBio = aplicarContatoAvulsoCrmBio;
+
+        function selecionarCategoriaCopyCrmBio(categoria) {
+            crmBioCategoriaAtual = categoria;
+            crmBioModeloIdxAtual = 0;
+
+            document.querySelectorAll('.crm-bio-cat-btn').forEach(btn => {
+                const isAtivo = btn.getAttribute('data-cat') === categoria;
+                if (isAtivo) {
+                    btn.className = 'crm-bio-cat-btn px-2.5 py-1.5 rounded-xl text-[11px] font-black transition cursor-pointer bg-indigo-600 text-white shadow-2xs';
+                } else {
+                    btn.className = 'crm-bio-cat-btn px-2.5 py-1.5 rounded-xl text-[11px] font-black transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200';
+                }
+            });
+
+            renderizarModelosCopyCrmBio();
+            aplicarCopySelecionadaNoEditorCrmBio();
+        }
+        window.selecionarCategoriaCopyCrmBio = selecionarCategoriaCopyCrmBio;
+
+        function obterModelosCategoriaAtualCrmBio() {
+            if (crmBioCategoriaAtual === 'minhas_copys') {
+                return obterMinhasCopysCrmBio();
+            }
+            return CRM_BIO_BIBLIOTECA_COPYS[crmBioCategoriaAtual] || [];
+        }
+
+        function renderizarModelosCopyCrmBio() {
+            const container = document.getElementById('crm-bio-lista-modelos');
+            if (!container) return;
+
+            const modelos = obterModelosCategoriaAtualCrmBio();
+            if (modelos.length === 0 && crmBioCategoriaAtual === 'minhas_copys') {
+                container.innerHTML = `
+                    <div class="col-span-full bg-slate-50 border border-dashed border-slate-300 rounded-xl p-3 text-center text-xs text-slate-500">
+                        Você ainda não salvou copys próprias. Edite uma mensagem abaixo e clique em <strong>"Salvar Texto Atual como Minha Copy"</strong>!
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = '';
+            modelos.forEach((mod, idx) => {
+                const isSel = idx === crmBioModeloIdxAtual;
+                const card = document.createElement('div');
+                card.className = `relative p-2.5 rounded-xl border-2 transition cursor-pointer text-left ${isSel ? 'border-indigo-600 bg-indigo-50/80 shadow-2xs' : 'border-slate-200 bg-white hover:border-indigo-300'}`;
+                card.onclick = () => {
+                    crmBioModeloIdxAtual = idx;
+                    renderizarModelosCopyCrmBio();
+                    aplicarCopySelecionadaNoEditorCrmBio();
+                };
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-1">
+                        <span class="font-black text-[11px] text-slate-900 leading-tight">${mod.titulo}</span>
+                        ${crmBioCategoriaAtual === 'minhas_copys' ? `
+                            <button type="button" onclick="event.stopPropagation(); excluirMinhaCopyCrmBio(${idx})" class="text-rose-500 hover:text-rose-700 text-[11px] px-1 cursor-pointer" title="Excluir esta copy">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                    <span class="block text-[10px] text-slate-500 mt-0.5 leading-snug">${mod.desc || 'Modelo salvo por você'}</span>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function personalizarTextoCopyCrmBio(template) {
+            const links = obterLinksConsultorCrmBio();
+            const c = crmBioContatoSelecionado;
+            const primeiroNome = c && c.nomeExibicao
+                ? c.nomeExibicao.trim().split(/\s+/)[0]
+                : 'tudo bem';
+
+            const dias = c ? calcularDiasSemBio(c) : null;
+            let tempoTxt = 'há algum tempo';
+            if (dias !== null) {
+                if (dias >= 60) {
+                    const meses = Math.floor(dias / 30);
+                    tempoTxt = `há cerca de ${meses} meses`;
+                } else if (dias > 1) {
+                    tempoTxt = `há ${dias} dias`;
+                } else if (dias === 1) {
+                    tempoTxt = 'ontem';
+                } else {
+                    tempoTxt = 'hoje';
+                }
+            }
+
+            const ultimoPeso = (c && c.temBio && c.itemPrincipal && c.itemPrincipal.peso)
+                ? `${c.itemPrincipal.peso} kg`
+                : '';
+            const trechoPeso = ultimoPeso ? ` (com ${ultimoPeso})` : '';
+
+            return String(template || '')
+                .replace(/\{NOME\}/g, c && c.nomeExibicao ? primeiroNome : 'amigo(a)')
+                .replace(/\{NOME_COMPLETO\}/g, c && c.nomeExibicao ? c.nomeExibicao : 'Cliente')
+                .replace(/\{CUPOM\}/g, CRM_BIO_CUPOM_VIP)
+                .replace(/\{LINK_BIO_GRATIS\}/g, links.linkBioGratis)
+                .replace(/\{LINK_LOJA\}/g, links.linkLoja)
+                .replace(/\{LINK_CATALOGO\}/g, links.linkCatalogo)
+                .replace(/\{CONSULTOR\}/g, links.nomeConsultor)
+                .replace(/\{TEMPO_ULTIMA_BIO\}/g, tempoTxt)
+                .replace(/\{ULTIMO_PESO\}/g, ultimoPeso || 'seu peso anterior')
+                .replace(/\{TRECHO_ULTIMO_PESO\}/g, trechoPeso);
+        }
+
+        function aplicarCopySelecionadaNoEditorCrmBio() {
+            const textarea = document.getElementById('crm-bio-textarea-msg');
+            if (!textarea) return;
+            const modelos = obterModelosCategoriaAtualCrmBio();
+            const modelo = modelos[crmBioModeloIdxAtual] || modelos[0];
+            if (!modelo) return;
+            textarea.value = personalizarTextoCopyCrmBio(modelo.texto);
+        }
+
+        function abrirSalvarMinhaCopyCrmBio() {
+            const textoAtual = (document.getElementById('crm-bio-textarea-msg')?.value || '').trim();
+            if (!textoAtual) {
+                alert('Escreva ou edite uma mensagem no campo de texto antes de salvar!');
+                return;
+            }
+            const titulo = prompt('Dê um nome curto para a sua Copy personalizada:', 'Minha Copy Especial');
+            if (!titulo || !titulo.trim()) return;
+
+            const lista = obterMinhasCopysCrmBio();
+            lista.unshift({
+                titulo: '⭐ ' + titulo.trim(),
+                desc: 'Salva por você (suporta {NOME}, {CUPOM}, {LINK_BIO_GRATIS})',
+                texto: textoAtual
+            });
+            salvarMinhasCopysCrmBio(lista);
+            selecionarCategoriaCopyCrmBio('minhas_copys');
+            if (typeof mostrarNotificacaoFlutuante === 'function') {
+                mostrarNotificacaoFlutuante('Copy personalizada salva em "Minhas Copys"!', 'sucesso');
+            }
+        }
+        window.abrirSalvarMinhaCopyCrmBio = abrirSalvarMinhaCopyCrmBio;
+
+        function excluirMinhaCopyCrmBio(idx) {
+            if (!confirm('Deseja excluir esta copy salva?')) return;
+            const lista = obterMinhasCopysCrmBio();
+            lista.splice(idx, 1);
+            salvarMinhasCopysCrmBio(lista);
+            crmBioModeloIdxAtual = 0;
+            renderizarModelosCopyCrmBio();
+            aplicarCopySelecionadaNoEditorCrmBio();
+        }
+        window.excluirMinhaCopyCrmBio = excluirMinhaCopyCrmBio;
+
+        function copiarMensagemCrmBio() {
+            const msg = (document.getElementById('crm-bio-textarea-msg')?.value || '').trim();
+            if (!msg) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(msg).then(() => {
+                    if (typeof mostrarNotificacaoFlutuante === 'function') {
+                        mostrarNotificacaoFlutuante('Mensagem copiada para a área de transferência!', 'sucesso');
+                    } else {
+                        alert('✅ Mensagem copiada!');
+                    }
+                }).catch(() => prompt('Copie a mensagem abaixo:', msg));
+            } else {
+                prompt('Copie a mensagem abaixo:', msg);
+            }
+        }
+        window.copiarMensagemCrmBio = copiarMensagemCrmBio;
+
+        function enviarWhatsAppCrmBio() {
+            const msg = (document.getElementById('crm-bio-textarea-msg')?.value || '').trim();
+            if (!msg) {
+                alert('Digite ou selecione uma mensagem antes de enviar!');
+                return;
+            }
+            if (!crmBioContatoSelecionado || !crmBioContatoSelecionado.whatsExibicao) {
+                alert('Selecione um cliente da lista à esquerda ou clique em "+ Novo / Avulso" para informar o WhatsApp!');
+                return;
+            }
+            let limpo = String(crmBioContatoSelecionado.whatsExibicao).replace(/\D/g, '');
+            if (!limpo || limpo.length < 8) {
+                alert('Este contato não possui um número de WhatsApp válido.');
+                return;
+            }
+            if (!limpo.startsWith('55') && (limpo.length === 10 || limpo.length === 11)) {
+                limpo = '55' + limpo;
+            }
+
+            marcarContatadoHojeCrmBio(String(crmBioContatoSelecionado.whatsExibicao).replace(/\D/g, ''));
+            renderizarListaContatosCrmBio();
+
+            const url = `https://wa.me/${limpo}?text=${encodeURIComponent(msg)}`;
+            window.open(url, '_blank');
+        }
+        window.enviarWhatsAppCrmBio = enviarWhatsAppCrmBio;
 
     </script>
     <script src="/pwa-install.js"></script>

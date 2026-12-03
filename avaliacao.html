@@ -50,10 +50,14 @@
             <!-- CÓDIGO BÔNUS -->
             <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
                 <label class="block text-sm font-black text-gray-800 mb-1">
-                    <i class="fa-solid fa-ticket text-brand-yellow mr-1"></i> Digite o Código do seu Tíquete Bônus *
+                    <i class="fa-solid fa-ticket text-brand-yellow mr-1"></i> Digite o Código do seu Tíquete ou Cupom Bônus *
                 </label>
-                <p class="text-xs text-gray-500 mb-3">O código de 4 ou 6 dígitos que você recebeu junto com o seu pedido.</p>
-                <input type="text" id="campo-codigo" required placeholder="Ex: X8K2" class="w-full uppercase font-bold tracking-widest text-lg p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-light focus:outline-none">
+                <p class="text-xs text-gray-500 mb-3">Informe o código do tíquete recebido ou o seu cupom VIP de Bioimpedância Grátis.</p>
+                <input type="text" id="campo-codigo" required placeholder="Ex: X8K2 ou GRUPOEDWAN" oninput="verificarBadgeCupomIlimitado()" class="w-full uppercase font-bold tracking-widest text-lg p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-light focus:outline-none">
+                <div id="badge-cupom-ilimitado" class="hidden mt-2.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-3.5 py-2 text-xs font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-infinity text-emerald-600 text-sm"></i>
+                    <span>Cupom VIP <strong>GRUPOEDWAN</strong> ativado! Bioimpedância On-line Grátis e Ilimitada liberada.</span>
+                </div>
             </div>
 
             <!-- DADOS BÁSICOS -->
@@ -186,6 +190,31 @@
         const supabaseKey = 'sb_publishable_kAMJXskqnvsFfBVw5vPNOw_9RVAAOYX';
         const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey);
 
+        const CUPONS_ILIMITADOS = ['TESTE', 'GRUPOEDWAN'];
+        const ID_CONSULTOR_PADRAO_GRUPO = '433005811';
+
+        function obterConsultorIdUrl() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const id = (params.get('id') || params.get('ref') || params.get('consultor') || '').trim();
+                return id || '';
+            } catch (_) {
+                return '';
+            }
+        }
+
+        function verificarBadgeCupomIlimitado() {
+            const input = document.getElementById('campo-codigo');
+            const badge = document.getElementById('badge-cupom-ilimitado');
+            if (!input || !badge) return;
+            const val = input.value.trim().toUpperCase().replace(/\s+/g, '');
+            if (val === 'GRUPOEDWAN') {
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
         function togglePrimeiraVez() {
             const check = document.getElementById('check-primeira-vez');
             const box = document.getElementById('box-primeira-vez');
@@ -201,48 +230,68 @@
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> VALIDANDO CÓDIGO...';
             btn.disabled = true;
 
-            const codigo = document.getElementById('campo-codigo').value.trim().toUpperCase();
+            const codigo = document.getElementById('campo-codigo').value.trim().toUpperCase().replace(/\s+/g, '');
+            const isCupomIlimitado = CUPONS_ILIMITADOS.includes(codigo);
+            const consultorIdUrl = obterConsultorIdUrl();
 
-            // 1. Verifica se o cupom existe
-            const { data: cupomData, error: cupomError } = await supabaseClient
+            // 1. Verifica se o cupom existe no banco
+            let { data: cupomData, error: cupomError } = await supabaseClient
                 .from('cupons_avaliacao')
                 .select('*')
                 .eq('codigo', codigo)
-                .single();
+                .maybeSingle();
 
-            if (cupomError || !cupomData) {
+            if ((!cupomData || cupomError) && isCupomIlimitado) {
+                // Cupom VIP ilimitado (ex: GRUPOEDWAN) liberado automaticamente sem trava
+                cupomData = {
+                    codigo: codigo,
+                    herbalife_id: consultorIdUrl || ID_CONSULTOR_PADRAO_GRUPO,
+                    ilimitado: true
+                };
+            } else if (!cupomData || cupomError) {
                 btn.disabled = false;
                 btn.innerHTML = 'ENVIAR MINHA AVALIAÇÃO';
-                erro.innerText = 'Código inválido! Verifique o tíquete que você recebeu na sua sacola.';
+                erro.innerText = 'Código inválido! Verifique o tíquete recebido ou use um cupom válido.';
                 erro.classList.remove('hidden');
                 return;
             }
 
-            // 1.1 Conta quantas vezes este código já foi preenchido
-            const { data: avaliacoesAnteriores } = await supabaseClient
-                .from('avaliacoes')
-                .select('id')
-                .eq('codigo_acesso', codigo);
+            // Se for cupom ilimitado e houver consultor na URL, vincula ao consultor que compartilhou o link
+            const herbalifeIdDestino = (isCupomIlimitado && consultorIdUrl)
+                ? consultorIdUrl
+                : (cupomData.herbalife_id || consultorIdUrl || ID_CONSULTOR_PADRAO_GRUPO);
 
-            const totalUsos = avaliacoesAnteriores ? avaliacoesAnteriores.length : 0;
+            // 1.1 Conta quantas vezes este código já foi preenchido (apenas para tíquetes comuns)
+            let totalUsos = 0;
+            if (!isCupomIlimitado) {
+                const { data: avaliacoesAnteriores } = await supabaseClient
+                    .from('avaliacoes')
+                    .select('id')
+                    .eq('codigo_acesso', codigo);
 
-            if (totalUsos >= 2 && codigo !== 'TESTE') {
-                btn.disabled = false;
-                btn.innerHTML = 'ENVIAR MINHA AVALIAÇÃO';
-                erro.innerText = 'Este código já atingiu o limite de 2 usos (Início e Final do Reset)!';
-                erro.classList.remove('hidden');
-                return;
+                totalUsos = avaliacoesAnteriores ? avaliacoesAnteriores.length : 0;
+
+                if (totalUsos >= 2) {
+                    btn.disabled = false;
+                    btn.innerHTML = 'ENVIAR MINHA AVALIAÇÃO';
+                    erro.innerText = 'Este código já atingiu o limite de 2 usos (Início e Final do Reset)!';
+                    erro.classList.remove('hidden');
+                    return;
+                }
             }
 
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> SALVANDO DADOS...';
 
-            const etapa = totalUsos === 0 ? "Início do Reset" : "Final do Reset";
+            const nomeInformado = document.getElementById('campo-nome').value.trim();
+            const nomeFinal = isCupomIlimitado
+                ? nomeInformado
+                : nomeInformado + (totalUsos === 1 ? " [FINAL]" : " [INÍCIO]");
 
             // 2. Salva a avaliação
             const payload = {
-                herbalife_id: cupomData.herbalife_id,
+                herbalife_id: herbalifeIdDestino,
                 codigo_acesso: codigo,
-                nome_cliente: document.getElementById('campo-nome').value.trim() + (totalUsos === 1 ? " [FINAL]" : " [INÍCIO]"),
+                nome_cliente: nomeFinal,
                 whatsapp_cliente: document.getElementById('campo-whatsapp').value.trim(),
                 peso: document.getElementById('campo-peso').value.trim(),
                 busto: document.getElementById('campo-busto').value.trim(),
@@ -269,8 +318,10 @@
                 return;
             }
 
-            // 3. Marca como usado somente no 2º envio
-            if (totalUsos >= 1) {
+            // 3. Mensagem de sucesso e marcação de uso (nunca trava cupons ilimitados)
+            if (isCupomIlimitado) {
+                document.getElementById('msg-sucesso-texto').innerText = `Parabéns! Sua Bioimpedância On-line (Cupom VIP ${codigo}) foi registrada com sucesso! Seu consultor já recebeu seus dados e em breve enviará sua análise completa no WhatsApp!`;
+            } else if (totalUsos >= 1) {
                 await supabaseClient.from('cupons_avaliacao').update({ usado: true }).eq('codigo', codigo);
                 document.getElementById('msg-sucesso-texto').innerText = 'Parabéns! Sua 2ª avaliação (Final do Reset) foi concluída com sucesso! Seu consultor já está analisando seus resultados para comparar sua evolução!';
             } else {
@@ -291,12 +342,21 @@
             } catch (_) {}
         }
 
-        // Auto-preenchimento ao carregar caso o cliente já esteja identificado
+        // Auto-preenchimento ao carregar caso o cliente já esteja identificado ou chegue com cupom na URL
         document.addEventListener('DOMContentLoaded', () => {
             try {
                 const urlParams = new URLSearchParams(window.location.search);
                 const nomeUrl = urlParams.get('nome');
                 const zapUrl = urlParams.get('whatsapp') || urlParams.get('zap');
+                const codigoUrl = (urlParams.get('codigo') || urlParams.get('cupom') || '').trim().toUpperCase();
+
+                if (codigoUrl) {
+                    const inCod = document.getElementById('campo-codigo');
+                    if (inCod) {
+                        inCod.value = codigoUrl;
+                        verificarBadgeCupomIlimitado();
+                    }
+                }
 
                 let nomeSalvo = nomeUrl || localStorage.getItem('litrao_cliente_nome') || '';
                 let zapSalvo = zapUrl || localStorage.getItem('litrao_cliente_whatsapp') || '';
