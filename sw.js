@@ -1,5 +1,5 @@
 ﻿// Service Worker - Litrão do Reset & Plataforma Herbalife (PWA)
-const CACHE_NAME = 'litrao-reset-v118';
+const CACHE_NAME = 'litrao-reset-v119';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',

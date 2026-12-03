@@ -34,6 +34,17 @@
         
         <!-- INTRODUÇÃO -->
         <div class="bg-white rounded-3xl shadow-md p-6 mb-6 border-t-8 border-brand-dark">
+            <!-- BANNER PERSONALIZADO DA CLIENTE (QUANDO CHEGA PELO LINK DO CRM) -->
+            <div id="banner-boas-vindas-cliente" class="hidden mb-4 bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-4 rounded-2xl shadow-sm flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-sparkles"></i>
+                </div>
+                <div>
+                    <p id="banner-boas-vindas-titulo" class="font-black text-sm sm:text-base leading-tight">Olá! Que bom ter você aqui!</p>
+                    <p class="text-xs text-emerald-50 mt-0.5">Seus dados de identificação já estão preenchidos abaixo — informe apenas seu peso e medidas atuais.</p>
+                </div>
+            </div>
+
             <h1 class="text-2xl md:text-3xl font-black text-brand-dark mb-2">Avaliação de Bioimpedância On-line</h1>
             <p class="text-sm text-gray-600 mb-4 leading-relaxed">
                 Preencha os dados abaixo com precisão para que possamos avaliar o seu progresso corporal e gerar o seu relatório métrico.
@@ -77,6 +88,7 @@
                 <div>
                     <label class="block text-xs font-bold text-gray-600 mb-1">Peso Atual (em kg) *</label>
                     <input type="text" id="campo-peso" required placeholder="Ex: 72.5" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-light focus:outline-none">
+                    <p id="dica-ultimo-peso-cliente" class="hidden text-xs font-bold text-emerald-700 mt-1.5 flex items-center gap-1.5"></p>
                 </div>
             </div>
 
@@ -174,13 +186,52 @@
             <p id="msg-erro" class="text-red-500 font-bold text-center text-sm hidden"></p>
         </form>
 
-        <!-- SUCESSO -->
-        <div id="tela-sucesso" class="hidden bg-white p-8 rounded-3xl shadow-xl text-center space-y-4">
-            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto text-green-600 text-3xl">
-                <i class="fa-solid fa-check"></i>
+        <!-- SUCESSO / PARABÉNS PERSONALIZADO -->
+        <div id="tela-sucesso" class="hidden bg-white p-6 sm:p-8 rounded-3xl shadow-2xl border-t-8 border-brand-light text-center space-y-5">
+            <div class="relative mx-auto w-24 h-24">
+                <div class="absolute inset-0 bg-emerald-200 rounded-full animate-ping opacity-30"></div>
+                <div class="relative w-24 h-24 bg-gradient-to-br from-emerald-500 to-green-600 rounded-full flex items-center justify-center text-white text-4xl shadow-lg">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
             </div>
-            <h2 class="text-2xl font-black text-brand-dark">Avaliação Enviada com Sucesso!</h2>
-            <p id="msg-sucesso-texto" class="text-gray-600 text-sm">Seus dados já foram encaminhados para o seu consultor. Em breve você receberá o feedback e as métricas completas no seu WhatsApp!</p>
+
+            <div class="space-y-2">
+                <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full">
+                    🎉 Avaliação Concluída com Sucesso
+                </span>
+                <h2 id="titulo-parabens-cliente" class="text-2xl sm:text-3xl font-black text-brand-dark leading-tight">
+                    Parabéns! Você deu um passo incrível pela sua saúde! 🎉
+                </h2>
+                <p id="msg-sucesso-texto" class="text-gray-600 text-sm sm:text-base leading-relaxed max-w-lg mx-auto">
+                    Seus dados já foram encaminhados para o seu consultor. Em breve você receberá o feedback e as métricas completas no seu WhatsApp!
+                </p>
+            </div>
+
+            <!-- RESUMO DOS DADOS ENVIADOS -->
+            <div id="resumo-envio-cliente" class="bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl p-4 max-w-md mx-auto text-left space-y-1.5 text-xs sm:text-sm">
+                <div class="font-black text-emerald-900 text-xs uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                    <i class="fa-solid fa-clipboard-check text-emerald-600"></i> Resumo da sua Bioimpedância
+                </div>
+                <div class="flex justify-between"><span class="text-gray-500 font-semibold">Cliente:</span> <strong id="resumo-nome" class="text-gray-900">-</strong></div>
+                <div class="flex justify-between"><span class="text-gray-500 font-semibold">Peso Atual:</span> <strong id="resumo-peso" class="text-emerald-800">-</strong></div>
+                <div class="flex justify-between"><span class="text-gray-500 font-semibold">Nota de Foco:</span> <strong id="resumo-foco" class="text-gray-900">-</strong></div>
+                <div class="flex justify-between"><span class="text-gray-500 font-semibold">Cupom Utilizado:</span> <strong id="resumo-cupom" class="text-emerald-700 font-mono">-</strong></div>
+            </div>
+
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 max-w-md mx-auto text-xs text-amber-900 font-semibold leading-relaxed">
+                💚 <strong>Parabéns pela atitude de acompanhar sua evolução!</strong> Quem mede seus resultados alcança metas muito mais rápido.
+            </div>
+
+            <!-- AÇÕES APÓS ENVIO -->
+            <div class="flex flex-col gap-2.5 max-w-md mx-auto pt-1">
+                <a id="btn-avisar-consultor-whats" href="#" target="_blank" class="hidden w-full bg-[#25D366] hover:bg-[#1ebd5a] text-white font-black py-3.5 px-5 rounded-2xl shadow-lg transition flex items-center justify-center gap-2 text-sm sm:text-base">
+                    <i class="fa-brands fa-whatsapp text-xl"></i>
+                    <span>Avisar meu Consultor que já preenchi!</span>
+                </a>
+                <button type="button" onclick="window.location.reload()" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-2.5 px-4 rounded-xl text-xs transition cursor-pointer">
+                    Preencher outra avaliação
+                </button>
+            </div>
         </div>
 
     </div>
@@ -318,37 +369,135 @@
                 return;
             }
 
-            // 3. Mensagem de sucesso e marcação de uso (nunca trava cupons ilimitados)
-            if (isCupomIlimitado) {
-                document.getElementById('msg-sucesso-texto').innerText = `Parabéns! Sua Bioimpedância On-line (Cupom VIP ${codigo}) foi registrada com sucesso! Seu consultor já recebeu seus dados e em breve enviará sua análise completa no WhatsApp!`;
-            } else if (totalUsos >= 1) {
-                await supabaseClient.from('cupons_avaliacao').update({ usado: true }).eq('codigo', codigo);
-                document.getElementById('msg-sucesso-texto').innerText = 'Parabéns! Sua 2ª avaliação (Final do Reset) foi concluída com sucesso! Seu consultor já está analisando seus resultados para comparar sua evolução!';
-            } else {
-                document.getElementById('msg-sucesso-texto').innerText = 'Parabéns! Sua 1ª avaliação (Início do Reset) foi registrada com sucesso! GUARDE este mesmo código para enviar sua 2ª avaliação no final da semana!';
+            // 3. Mensagem de parabéns personalizada e marcação de uso (nunca trava cupons ilimitados)
+            const nomePuroCliente = document.getElementById('campo-nome').value.replace(/\[INÍCIO\]|\[FINAL\]/g, '').trim();
+            const primeiroNomeCliente = nomePuroCliente ? nomePuroCliente.split(/\s+/)[0] : '';
+            const pesoEnviado = document.getElementById('campo-peso').value.trim();
+            const focoEnviado = document.getElementById('campo-foco').value;
+
+            const tituloParabens = document.getElementById('titulo-parabens-cliente');
+            if (tituloParabens) {
+                tituloParabens.innerText = primeiroNomeCliente
+                    ? `Parabéns, ${primeiroNomeCliente}! 🎉`
+                    : 'Parabéns! Avaliação Concluída! 🎉';
             }
 
-            // Exibe tela de sucesso
+            if (isCupomIlimitado) {
+                document.getElementById('msg-sucesso-texto').innerText = `Que alegria ver você cuidando da sua saúde${primeiroNomeCliente ? ', ' + primeiroNomeCliente : ''}! Sua Bioimpedância On-line (Cupom VIP ${codigo}) foi registrada com sucesso. Seu consultor já recebeu seus dados e em breve enviará sua análise completa no WhatsApp!`;
+            } else if (totalUsos >= 1) {
+                await supabaseClient.from('cupons_avaliacao').update({ usado: true }).eq('codigo', codigo);
+                document.getElementById('msg-sucesso-texto').innerText = `Parabéns${primeiroNomeCliente ? ', ' + primeiroNomeCliente : ''}! Sua 2ª avaliação (Final do Reset) foi concluída com sucesso! Seu consultor já está analisando seus resultados para comparar toda a sua evolução!`;
+            } else {
+                document.getElementById('msg-sucesso-texto').innerText = `Parabéns${primeiroNomeCliente ? ', ' + primeiroNomeCliente : ''}! Sua 1ª avaliação (Início do Reset) foi registrada com sucesso! GUARDE este mesmo código para enviar sua 2ª avaliação no final da semana!`;
+            }
+
+            // Preenche resumo visual
+            const rNome = document.getElementById('resumo-nome');
+            const rPeso = document.getElementById('resumo-peso');
+            const rFoco = document.getElementById('resumo-foco');
+            const rCupom = document.getElementById('resumo-cupom');
+            if (rNome) rNome.innerText = nomePuroCliente || '-';
+            if (rPeso) rPeso.innerText = pesoEnviado ? `${pesoEnviado} kg` : '-';
+            if (rFoco) rFoco.innerText = `${focoEnviado}/10`;
+            if (rCupom) rCupom.innerText = codigo;
+
+            // Configura botão "Avisar meu Consultor no WhatsApp"
+            try {
+                let whatsConsultor = window.whatsConsultorBioAtual || '';
+                if (!whatsConsultor && herbalifeIdDestino) {
+                    const { data: consData } = await supabaseClient
+                        .from('consultores')
+                        .select('whatsapp')
+                        .eq('herbalife_id', herbalifeIdDestino)
+                        .maybeSingle();
+                    if (consData && consData.whatsapp) {
+                        whatsConsultor = consData.whatsapp;
+                    }
+                }
+                const btnAvisar = document.getElementById('btn-avisar-consultor-whats');
+                let whatsConsLimpo = String(whatsConsultor || '').replace(/\D/g, '');
+                if (whatsConsLimpo && !whatsConsLimpo.startsWith('55') && (whatsConsLimpo.length === 10 || whatsConsLimpo.length === 11)) {
+                    whatsConsLimpo = '55' + whatsConsLimpo;
+                }
+                if (btnAvisar && whatsConsLimpo.length >= 10) {
+                    const msgAviso = `Oi! Aqui é ${nomePuroCliente || 'seu cliente'} 😊🌿\nAcabei de preencher minha *Avaliação de Bioimpedância On-line* (Peso atual: ${pesoEnviado} kg • Foco: ${focoEnviado}/10) usando o cupom *${codigo}*!\nJá pode analisar meu resultado! 🎉`;
+                    btnAvisar.href = `https://api.whatsapp.com/send?phone=${whatsConsLimpo}&text=${encodeURIComponent(msgAviso)}`;
+                    btnAvisar.classList.remove('hidden');
+                }
+            } catch (_) {}
+
+            // Exibe tela de parabéns
             document.getElementById('form-avaliacao').classList.add('hidden');
             document.getElementById('tela-sucesso').classList.remove('hidden');
             window.scrollTo({ top: 0, behavior: 'smooth' });
 
             // Salva dados do cliente no navegador para reutilização automática
             try {
-                const nomePuro = document.getElementById('campo-nome').value.replace(/\[INÍCIO\]|\[FINAL\]/g, '').trim();
                 const zapPuro = document.getElementById('campo-whatsapp').value.trim();
-                if (nomePuro) localStorage.setItem('litrao_cliente_nome', nomePuro);
+                if (nomePuroCliente) localStorage.setItem('litrao_cliente_nome', nomePuroCliente);
                 if (zapPuro) localStorage.setItem('litrao_cliente_whatsapp', zapPuro);
             } catch (_) {}
         }
 
-        // Auto-preenchimento ao carregar caso o cliente já esteja identificado ou chegue com cupom na URL
+        // Busca dados complementares da cliente (altura, nascimento, gênero, último peso) e WhatsApp do consultor
+        async function carregarHistoricoClienteEConsultor(herbalifeId, zapCliente) {
+            try {
+                if (herbalifeId) {
+                    const { data: consData } = await supabaseClient
+                        .from('consultores')
+                        .select('whatsapp')
+                        .eq('herbalife_id', herbalifeId)
+                        .maybeSingle();
+                    if (consData && consData.whatsapp) {
+                        window.whatsConsultorBioAtual = consData.whatsapp;
+                    }
+                }
+
+                const ultimosDigitos = String(zapCliente || '').replace(/\D/g, '').slice(-8);
+                if (ultimosDigitos.length >= 8 && herbalifeId) {
+                    const { data: hist } = await supabaseClient
+                        .from('avaliacoes')
+                        .select('peso, data_nascimento, altura, genero, criado_em, codigo_acesso')
+                        .eq('herbalife_id', herbalifeId)
+                        .ilike('whatsapp_cliente', `%${ultimosDigitos}%`)
+                        .neq('codigo_acesso', 'PEDIDO')
+                        .order('criado_em', { ascending: false })
+                        .limit(5);
+
+                    if (hist && hist.length > 0) {
+                        const maisRecente = hist[0];
+                        if (maisRecente.peso) {
+                            const dicaPeso = document.getElementById('dica-ultimo-peso-cliente');
+                            if (dicaPeso) {
+                                const dtUlt = maisRecente.criado_em ? new Date(maisRecente.criado_em).toLocaleDateString('pt-BR') : '';
+                                dicaPeso.innerHTML = `<i class="fa-solid fa-clock-rotate-left"></i> <span>Seu último peso registrado foi <strong>${maisRecente.peso} kg</strong>${dtUlt ? ' em ' + dtUlt : ''}.</span>`;
+                                dicaPeso.classList.remove('hidden');
+                            }
+                        }
+
+                        // Pré-preenche dados fixos (nascimento, altura, gênero) se encontrados no histórico
+                        const comDadosBase = hist.find(h => h.altura || h.data_nascimento || h.genero);
+                        if (comDadosBase) {
+                            const inNasc = document.getElementById('campo-nasc');
+                            const inAlt = document.getElementById('campo-altura');
+                            const inGen = document.getElementById('campo-genero');
+                            if (inNasc && !inNasc.value && comDadosBase.data_nascimento) inNasc.value = comDadosBase.data_nascimento;
+                            if (inAlt && !inAlt.value && comDadosBase.altura) inAlt.value = comDadosBase.altura;
+                            if (inGen && comDadosBase.genero) inGen.value = comDadosBase.genero;
+                        }
+                    }
+                }
+            } catch (_) {}
+        }
+
+        // Auto-preenchimento ao carregar caso a cliente chegue pelo link do CRM ou já esteja identificada
         document.addEventListener('DOMContentLoaded', () => {
             try {
                 const urlParams = new URLSearchParams(window.location.search);
-                const nomeUrl = urlParams.get('nome');
-                const zapUrl = urlParams.get('whatsapp') || urlParams.get('zap');
+                const nomeUrl = (urlParams.get('nome') || '').trim();
+                const zapUrl = (urlParams.get('whatsapp') || urlParams.get('zap') || '').trim();
                 const codigoUrl = (urlParams.get('codigo') || urlParams.get('cupom') || '').trim().toUpperCase();
+                const idConsultorUrl = obterConsultorIdUrl() || ID_CONSULTOR_PADRAO_GRUPO;
 
                 if (codigoUrl) {
                     const inCod = document.getElementById('campo-codigo');
@@ -358,8 +507,30 @@
                     }
                 }
 
-                let nomeSalvo = nomeUrl || localStorage.getItem('litrao_cliente_nome') || '';
-                let zapSalvo = zapUrl || localStorage.getItem('litrao_cliente_whatsapp') || '';
+                const inNome = document.getElementById('campo-nome');
+                const inZap = document.getElementById('campo-whatsapp');
+
+                // PRIORIDADE TOTAL: se veio nome ou zap na URL (link personalizado do CRM), usa SEMPRE os dados da cliente!
+                if (nomeUrl || zapUrl) {
+                    if (inNome && nomeUrl) inNome.value = nomeUrl;
+                    if (inZap && zapUrl) inZap.value = zapUrl;
+
+                    const primeiroNome = nomeUrl ? nomeUrl.split(/\s+/)[0] : '';
+                    const banner = document.getElementById('banner-boas-vindas-cliente');
+                    const bannerTit = document.getElementById('banner-boas-vindas-titulo');
+                    if (banner && bannerTit && primeiroNome) {
+                        bannerTit.innerText = `Olá, ${primeiroNome}! Que alegria receber você! 😊`;
+                        banner.classList.remove('hidden');
+                    }
+
+                    // Busca último peso e dados complementares da cliente no Supabase
+                    carregarHistoricoClienteEConsultor(idConsultorUrl, zapUrl);
+                    return;
+                }
+
+                // Fallback (acesso genérico sem dados na URL): usa localStorage se já preenchido neste celular
+                let nomeSalvo = localStorage.getItem('litrao_cliente_nome') || '';
+                let zapSalvo = localStorage.getItem('litrao_cliente_whatsapp') || '';
 
                 if (!nomeSalvo || !zapSalvo) {
                     const ult = localStorage.getItem('litrao_ultimo_cliente');
@@ -372,11 +543,10 @@
                     }
                 }
 
-                const inNome = document.getElementById('campo-nome');
-                const inZap = document.getElementById('campo-whatsapp');
-
                 if (inNome && !inNome.value && nomeSalvo) inNome.value = nomeSalvo;
                 if (inZap && !inZap.value && zapSalvo) inZap.value = zapSalvo;
+
+                carregarHistoricoClienteEConsultor(idConsultorUrl, zapSalvo);
             } catch (_) {}
         });
     </script>

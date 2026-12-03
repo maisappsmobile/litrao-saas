@@ -46954,17 +46954,34 @@ Acesse a página oficial para reservar sua vaga antes que feche o lote:
             return base.replace(/\/+$/, '');
         }
 
-        function obterLinksConsultorCrmBio() {
+        function obterLinksConsultorCrmBio(contato) {
             const cons = (typeof consultorAtual !== 'undefined' && consultorAtual) ? consultorAtual : {};
             const hid = String(cons.herbalife_id || '433005811').trim();
             const slug = String(cons.slug || hid).trim();
             const base = obterBaseUrlCrmBio();
             const nomeConsultor = (cons.nome_espaco || '').replace(/<!--[\s\S]*?-->/g, '').split('|')[0].split('•')[0].trim() || 'seu Consultor de Bem-Estar';
+
+            const paramsBio = new URLSearchParams();
+            paramsBio.set('codigo', CRM_BIO_CUPOM_VIP);
+            paramsBio.set('id', hid);
+            if (contato && contato.nomeExibicao) {
+                paramsBio.set('nome', String(contato.nomeExibicao).trim());
+            }
+            if (contato && contato.whatsExibicao) {
+                let zapLimpo = String(contato.whatsExibicao).replace(/\D/g, '');
+                if (zapLimpo.startsWith('55') && zapLimpo.length >= 12) {
+                    zapLimpo = zapLimpo.slice(2);
+                }
+                if (zapLimpo.length >= 8) {
+                    paramsBio.set('zap', zapLimpo);
+                }
+            }
+
             return {
                 hid,
                 slug,
                 nomeConsultor,
-                linkBioGratis: `${base}/avaliacao.html?codigo=${CRM_BIO_CUPOM_VIP}&id=${encodeURIComponent(hid)}`,
+                linkBioGratis: `${base}/avaliacao.html?${paramsBio.toString()}`,
                 linkLoja: `${base}/${encodeURIComponent(slug)}`,
                 linkCatalogo: `${base}/catalogo.html?c=${encodeURIComponent(slug)}`
             };
@@ -47001,46 +47018,46 @@ Acesse a página oficial para reservar sua vaga antes que feche o lote:
                 {
                     titulo: '🎁 Convite Bio Grátis (VIP)',
                     desc: 'Convite leve liberando o cupom GRUPOEDWAN ilimitado',
-                    texto: `Oi {NOME}, tudo bem? 😊🌿\n\nEstou liberando hoje um presente especial: a sua *Avaliação de Bioimpedância On-line 100% GRÁTIS* para você descobrir como está seu metabolismo, medidas e composição corporal sem sair de casa!\n\nÉ super rápido (leva 2 minutinhos). Basta clicar no link abaixo (o cupom VIP *{CUPOM}* já vai ativado):\n👉 {LINK_BIO_GRATIS}\n\nAssim que preencher, eu analiso tudo pessoalmente e te mando o seu resultado detalhado aqui no WhatsApp! Bora fazer a sua hoje? 💪✨`
+                    texto: `Oi {NOME}, tudo bem? 😊🌿\n\nEstou liberando hoje um presente especial: a sua *Avaliação de Bioimpedância On-line 100% GRÁTIS* para você descobrir como está seu metabolismo, medidas e composição corporal sem sair de casa!\n\nÉ super rápido (leva 2 minutinhos). Basta clicar no link abaixo (o cupom VIP *{CUPOM}* já vai ativado):\nAcesse aqui:\n{LINK_BIO_GRATIS}\n\nAssim que preencher, eu analiso tudo pessoalmente e te mando o seu resultado detalhado aqui no WhatsApp! Bora fazer a sua hoje? 💪✨`
                 },
                 {
                     titulo: '📊 Curiosidade & Raio-X Corporal',
                     desc: 'Gera interesse pelos índices de saúde e medidas',
-                    texto: `Olá {NOME}! Tudo certinho? 👋✨\n\nVocê sabia que o peso na balança sozinho não mostra tudo? Muitas vezes a gente desincha, perde medidas e melhora o metabolismo sem nem perceber!\n\nLiberei o cupom ilimitado *{CUPOM}* para você fazer a sua *Bioimpedância On-line Gratuita* comigo e receber seu diagnóstico completo:\n🔗 {LINK_BIO_GRATIS}\n\nFaz agora rapidinho em jejum ou com suas medidas atuais e me avisa quando enviar! 🚀`
+                    texto: `Olá {NOME}! Tudo certinho? 👋✨\n\nVocê sabia que o peso na balança sozinho não mostra tudo? Muitas vezes a gente desincha, perde medidas e melhora o metabolismo sem nem perceber!\n\nLiberei o cupom ilimitado *{CUPOM}* para você fazer a sua *Bioimpedância On-line Gratuita* comigo e receber seu diagnóstico completo:\nAcesse aqui:\n{LINK_BIO_GRATIS}\n\nFaz agora rapidinho em jejum ou com suas medidas atuais e me avisa quando enviar! 🚀`
                 },
                 {
                     titulo: '⚡ Lembrete Rápido (1ª Avaliação)',
                     desc: 'Ideal para quem comprou o kit e ainda não avaliou',
-                    texto: `Oi {NOME}! 🌿💚\n\nVi aqui no meu sistema que você ainda não registrou a sua *1ª Bioimpedância On-line*! Ela é fundamental para compararmos o seu antes e depois e celebrarmos cada resultado seu.\n\nJá deixei seu acesso gratuito e ilimitado liberado com o cupom *{CUPOM}* neste link:\n👉 {LINK_BIO_GRATIS}\n\nPreenche lá agora rapidinho que eu já gero a sua ficha personalizada! 📲🔥`
+                    texto: `Oi {NOME}! 🌿💚\n\nVi aqui no meu sistema que você ainda não registrou a sua *1ª Bioimpedância On-line*! Ela é fundamental para compararmos o seu antes e depois e celebrarmos cada resultado seu.\n\nJá deixei seu acesso gratuito e ilimitado liberado com o cupom *{CUPOM}* neste link:\nAcesse aqui:\n{LINK_BIO_GRATIS}\n\nPreenche lá agora rapidinho que eu já gero a sua ficha personalizada! 📲🔥`
                 }
             ],
             reativar_antigos: [
                 {
                     titulo: '⏳ Saudade & Atualização Grátis',
                     desc: 'Resgata quem fez há mais de 30 dias usando o histórico real',
-                    texto: `Oi {NOME}, tudo bem por aí? 😊🌿\n\nEstava revisando as fichas de evolução aqui no meu painel e vi que a sua última bioimpedância foi {TEMPO_ULTIMA_BIO}{TRECHO_ULTIMO_PESO}!\n\nQue tal fazermos uma nova avaliação hoje *100% GRATUITA* só para comparar como seu corpo evoluiu de lá pra cá?\n\nLiberei o cupom VIP ilimitado *{CUPOM}* para você atualizar sua ficha em 2 minutinhos:\n👉 {LINK_BIO_GRATIS}\n\nMe chama assim que preencher que eu preparo seu comparativo de evolução! 💚✨`
+                    texto: `Oi {NOME}, tudo bem por aí? 😊🌿\n\nEstava revisando as fichas de evolução aqui no meu painel e vi que a sua última bioimpedância foi {TEMPO_ULTIMA_BIO}{TRECHO_ULTIMO_PESO}!\n\nQue tal fazermos uma nova avaliação hoje *100% GRATUITA* só para comparar como seu corpo evoluiu de lá pra cá?\n\nLiberei o cupom VIP ilimitado *{CUPOM}* para você atualizar sua ficha em 2 minutinhos:\nAcesse aqui:\n{LINK_BIO_GRATIS}\n\nMe chama assim que preencher que eu preparo seu comparativo de evolução! 💚✨`
                 },
                 {
                     titulo: '🔄 Recomeço Sem Culpa',
                     desc: 'Acolhedora para quem perdeu o ritmo e quer retomar',
-                    texto: `Olá {NOME}! Passando para te mandar um abraço e saber como você está! 🤗🌿\n\nIndependente de como foram as últimas semanas, o melhor dia para retomar o cuidado com a nossa saúde é hoje — sem pressão e no seu ritmo.\n\nDeixei sua *Bioimpedância On-line Grátis* liberada novamente com o cupom *{CUPOM}* para marcarmos esse novo ponto de partida juntos:\n🔗 {LINK_BIO_GRATIS}\n\nBora fazer um check-in rapidinho hoje? Estou aqui para te apoiar! 💪💚`
+                    texto: `Olá {NOME}! Passando para te mandar um abraço e saber como você está! 🤗🌿\n\nIndependente de como foram as últimas semanas, o melhor dia para retomar o cuidado com a nossa saúde é hoje — sem pressão e no seu ritmo.\n\nDeixei sua *Bioimpedância On-line Grátis* liberada novamente com o cupom *{CUPOM}* para marcarmos esse novo ponto de partida juntos:\nAcesse aqui:\n{LINK_BIO_GRATIS}\n\nBora fazer um check-in rapidinho hoje? Estou aqui para te apoiar! 💪💚`
                 },
                 {
                     titulo: '🎯 Desafio de Evolução',
                     desc: 'Chama para nova pesagem e acompanhamento próximo',
-                    texto: `Oi {NOME}! Tudo ótimo? 🚀\n\nFaz {TEMPO_ULTIMA_BIO} desde a sua última bioimpedância registrada aqui comigo. Estamos abrindo uma nova rodada de acompanhamento próximo para secar medidas e recuperar energia!\n\nO primeiro passo é gratuito: atualize sua Bioimpedância On-line com o cupom *{CUPOM}* aqui:\n👉 {LINK_BIO_GRATIS}\n\nAssim que você enviar, já te mando o diagnóstico atualizado + dicas práticas para esta semana! Topa? 🔥🌿`
+                    texto: `Oi {NOME}! Tudo ótimo? 🚀\n\nFaz {TEMPO_ULTIMA_BIO} desde a sua última bioimpedância registrada aqui comigo. Estamos abrindo uma nova rodada de acompanhamento próximo para secar medidas e recuperar energia!\n\nO primeiro passo é gratuito: atualize sua Bioimpedância On-line com o cupom *{CUPOM}* aqui:\nAcesse aqui:\n{LINK_BIO_GRATIS}\n\nAssim que você enviar, já te mando o diagnóstico atualizado + dicas práticas para esta semana! Topa? 🔥🌿`
                 }
             ],
             focados: [
                 {
                     titulo: '🔥 Parabéns pelo Foco!',
                     desc: 'Valoriza a constância e motiva o próximo check-in',
-                    texto: `Oi {NOME}! Passando aqui para te dar os PARABÉNS pela sua disciplina e foco! 👏🔥\n\nVi no meu painel que você está mantendo sua Bioimpedância em dia{TRECHO_ULTIMO_PESO} — é exatamente essa constância que constrói resultados definitivos!\n\nComo está sua energia, hidratação e rotina nesta semana? Sempre que quiser registrar um novo check-in de evolução, seu cupom VIP *{CUPOM}* continua ilimitado aqui:\n👉 {LINK_BIO_GRATIS}\n\nConta comigo no que precisar! 💚💪`
+                    texto: `Oi {NOME}! Passando aqui para te dar os PARABÉNS pela sua disciplina e foco! 👏🔥\n\nVi no meu painel que você está mantendo sua Bioimpedância em dia{TRECHO_ULTIMO_PESO} — é exatamente essa constância que constrói resultados definitivos!\n\nComo está sua energia, hidratação e rotina nesta semana? Sempre que quiser registrar um novo check-in de evolução, seu cupom VIP *{CUPOM}* continua ilimitado aqui:\nAcesse aqui:\n{LINK_BIO_GRATIS}\n\nConta comigo no que precisar! 💚💪`
                 },
                 {
                     titulo: '📈 Hora de Comparar Evolução',
                     desc: 'Estimula a nova medição semanal para ver progresso',
-                    texto: `E aí {NOME}, firme no foco? 💪🌿\n\nQuem acompanha os números evolui 3x mais rápido! Que tal já fazer seu próximo registro na Bioimpedância On-line para compararmos peso, cintura e evolução no gráfico?\n\nÉ só clicar aqui (cupom *{CUPOM}* já liberado grátis):\n🔗 {LINK_BIO_GRATIS}\n\nManda lá que eu já confiro seu comparativo e te dou o feedback! 🚀✨`
+                    texto: `E aí {NOME}, firme no foco? 💪🌿\n\nQuem acompanha os números evolui 3x mais rápido! Que tal já fazer seu próximo registro na Bioimpedância On-line para compararmos peso, cintura e evolução no gráfico?\n\nÉ só clicar aqui (cupom *{CUPOM}* já liberado grátis):\nAcesse aqui:\n{LINK_BIO_GRATIS}\n\nManda lá que eu já confiro seu comparativo e te dou o feedback! 🚀✨`
                 },
                 {
                     titulo: '💧 Check-in de Rotina & Resultado',
@@ -47052,12 +47069,12 @@ Acesse a página oficial para reservar sua vaga antes que feche o lote:
                 {
                     titulo: '🛍️ Catálogo Digital Atualizado',
                     desc: 'Envia o link direto do Catálogo Herbalife do consultor',
-                    texto: `Oi {NOME}, tudo bem? 😊🌿\n\nComo você já faz acompanhamento comigo pela Bioimpedância, quero te avisar em primeira mão que o nosso *Catálogo Digital Herbalife* está atualizado com shakes, chás, fibras, proteínas e opções práticas para potencializar ainda mais seus resultados!\n\nDá uma olhadinha nas novidades e condições especiais aqui:\n👉 {LINK_CATALOGO}\n\nSe quiser recomendação do que combina melhor com o resultado da sua última bioimpedância, é só me chamar aqui! 💚✨`
+                    texto: `Oi {NOME}, tudo bem? 😊🌿\n\nComo você já faz acompanhamento comigo pela Bioimpedância, quero te avisar em primeira mão que o nosso *Catálogo Digital Herbalife* está atualizado com shakes, chás, fibras, proteínas e opções práticas para potencializar ainda mais seus resultados!\n\nDá uma olhadinha nas novidades e condições especiais aqui:\nAcesse aqui:\n{LINK_CATALOGO}\n\nSe quiser recomendação do que combina melhor com o resultado da sua última bioimpedância, é só me chamar aqui! 💚✨`
                 },
                 {
                     titulo: '🥤 Promoção Litrão do Reset',
                     desc: 'Divulga os pacotes do Litrão do Reset com link da loja',
-                    texto: `Olá {NOME}! Tudo ótimo? 🔥🥤\n\nPassando para te lembrar das nossas opções da semana do *Litrão do Reset* para acelerar a hidratação, desinchar e dar aquele gás na sua rotina!\n\nVocê pode escolher seu kit direto pelo meu cardápio on-line (com opção de retirada ou entrega):\n👉 {LINK_LOJA}\n\nQuer que eu já separe o seu para garantir a disponibilidade? Me avisa aqui! 💚🚀`
+                    texto: `Olá {NOME}! Tudo ótimo? 🔥🥤\n\nPassando para te lembrar das nossas opções da semana do *Litrão do Reset* para acelerar a hidratação, desinchar e dar aquele gás na sua rotina!\n\nVocê pode escolher seu kit direto pelo meu cardápio on-line (com opção de retirada ou entrega):\nAcesse aqui:\n{LINK_LOJA}\n\nQuer que eu já separe o seu para garantir a disponibilidade? Me avisa aqui! 💚🚀`
                 },
                 {
                     titulo: '🎁 Condição Especial p/ Clientes da Bio',
@@ -47069,17 +47086,17 @@ Acesse a página oficial para reservar sua vaga antes que feche o lote:
                 {
                     titulo: '💼 Convite Renda Extra (Leve)',
                     desc: 'Abordagem natural para quem já gosta dos produtos/bio',
-                    texto: `Oi {NOME}, tudo bem? 😊✨\n\nPensei em você hoje! Como você já conhece de perto o nosso trabalho de bem-estar e acompanhamento pela Bioimpedância, queria te fazer um convite super leve:\n\nVocê já pensou em transformar esse estilo de vida saudável em uma *renda extra* (ou até renda principal) trabalhando com a *Herbalife* usando o celular e nossas ferramentas prontas?\n\nNo nosso link oficial você pode conhecer como funciona o cadastro como Distribuidor Independente com todo o meu suporte passo a passo:\n👉 {LINK_LOJA}\n\nSe tiver curiosidade, me responde com um "Quero saber" que eu te explico em 2 minutos sem compromisso! 🚀💚`
+                    texto: `Oi {NOME}, tudo bem? 😊✨\n\nPensei em você hoje! Como você já conhece de perto o nosso trabalho de bem-estar e acompanhamento pela Bioimpedância, queria te fazer um convite super leve:\n\nVocê já pensou em transformar esse estilo de vida saudável em uma *renda extra* (ou até renda principal) trabalhando com a *Herbalife* usando o celular e nossas ferramentas prontas?\n\nNo nosso link oficial você pode conhecer como funciona o cadastro como Distribuidor Independente com todo o meu suporte passo a passo:\nAcesse aqui:\n{LINK_LOJA}\n\nSe tiver curiosidade, me responde com um "Quero saber" que eu te explico em 2 minutos sem compromisso! 🚀💚`
                 },
                 {
                     titulo: '🚀 Oportunidade + Ferramentas Prontas',
                     desc: 'Destaca o sistema digital pronto (Bio + Loja + Catálogo)',
-                    texto: `Olá {NOME}! Tudo certinho? 🌟\n\nEstamos expandindo a nossa equipe Herbalife e buscando pessoas comunicativas e que gostam de saúde e bem-estar para empreender conosco!\n\nO melhor é que hoje você não começa do zero: já entra com *Bioimpedância On-line*, *Catálogo Digital* e todo o nosso treinamento e acompanhamento de equipe.\n\nDá uma olhada aqui na página do nosso projeto:\n👉 {LINK_LOJA}\n\nFaz sentido conversarmos rapidinho para eu te mostrar como funciona na prática? 💼🔥`
+                    texto: `Olá {NOME}! Tudo certinho? 🌟\n\nEstamos expandindo a nossa equipe Herbalife e buscando pessoas comunicativas e que gostam de saúde e bem-estar para empreender conosco!\n\nO melhor é que hoje você não começa do zero: já entra com *Bioimpedância On-line*, *Catálogo Digital* e todo o nosso treinamento e acompanhamento de equipe.\n\nDá uma olhada aqui na página do nosso projeto:\nAcesse aqui:\n{LINK_LOJA}\n\nFaz sentido conversarmos rapidinho para eu te mostrar como funciona na prática? 💼🔥`
                 },
                 {
                     titulo: '🌱 Cliente VIP / Desconto Direto',
                     desc: 'Excelente porta de entrada para fidelização e negócio',
-                    texto: `Oi {NOME}! 💚🌿\n\nSabia que você pode ter seu próprio cadastro oficial na *Herbalife* para comprar com descontos exclusivos para consumo próprio e ainda ter a liberdade de indicar para amigas e família gerando renda extra?\n\nSe quiser saber como ativar o seu cadastro oficial com a minha mentoria, dá uma olhada aqui:\n👉 {LINK_LOJA}\n\nQualquer dúvida estou por aqui! 😊✨`
+                    texto: `Oi {NOME}! 💚🌿\n\nSabia que você pode ter seu próprio cadastro oficial na *Herbalife* para comprar com descontos exclusivos para consumo próprio e ainda ter a liberdade de indicar para amigas e família gerando renda extra?\n\nSe quiser saber como ativar o seu cadastro oficial com a minha mentoria, dá uma olhada aqui:\nAcesse aqui:\n{LINK_LOJA}\n\nQualquer dúvida estou por aqui! 😊✨`
                 }
             ]
         };
@@ -47633,8 +47650,8 @@ Acesse a página oficial para reservar sua vaga antes que feche o lote:
         }
 
         function personalizarTextoCopyCrmBio(template) {
-            const links = obterLinksConsultorCrmBio();
             const c = crmBioContatoSelecionado;
+            const links = obterLinksConsultorCrmBio(c);
             const primeiroNome = c && c.nomeExibicao
                 ? c.nomeExibicao.trim().split(/\s+/)[0]
                 : 'tudo bem';
@@ -47757,7 +47774,7 @@ Acesse a página oficial para reservar sua vaga antes que feche o lote:
             // Se já estava em Ativado ou No Foco, mantém a etapa avançada mas registra o novo envio.
             const etapaDestino = (etapaAtual === 'atrasados' || etapaAtual === 'sem_bio') ? 'enviados' : etapaAtual;
 
-            const url = `https://wa.me/${limpo}?text=${encodeURIComponent(msg)}`;
+            const url = `https://api.whatsapp.com/send?phone=${limpo}&text=${encodeURIComponent(msg)}`;
             window.open(url, '_blank');
 
             moverContatoEspecificoParaEtapaCrmBio(contatoEnviado, etapaDestino, { registrarEnvio: true });
